@@ -479,6 +479,8 @@ boot();
 </script>
 <!-- Part content for detail mode. Pure data (JSON) so it can move to a per-machine config file later.
      anchor/viewDir/clip coordinates are in printer space (1 unit = 10 mm, paper plane y = 0, dot row z = 0).
+     clip = { normal, offset }: cut plane through the part's bounding-box centre, moved `offset` units along the normal;
+     dot(viewDir, normal) must be negative so the hatched face looks at the camera.
      verify:true = value not confirmed against Zebra documentation (listed in NOTES.md › Cần kiểm tra). -->
 <script type="application/json" id="parts-zd230">
 {
@@ -490,7 +492,7 @@ boot();
       "phases": { "lui": "Không nóng, vẫn đè giấy lên trục ép trong lúc giấy lùi lại.", "in": "Nhận dữ liệu từng dòng và bật đúng những điểm cần đen.", "day": "Tắt hết, giấy trượt qua bên dưới.", "xe": "Nghỉ, nguội dần chờ tem kế tiếp." },
       "specs": [ { "k": "Độ phân giải", "v": "203 dpi · 8 điểm/mm" }, { "k": "Số điểm nhiệt", "v": "832" }, { "k": "Bề rộng in tối đa", "v": "104 mm", "verify": true }, { "k": "Kiểu in", "v": "nhiệt trực tiếp / truyền nhiệt (bản T)" } ],
       "subCallouts": [ { "key": "a", "name": "Thân đầu in", "anchor": [-2.6, 0.81, -1.2] }, { "key": "b", "name": "Hàng điểm nhiệt", "anchor": [-1.6, 0.03, 0.02] }, { "key": "c", "name": "Thanh gá phía trên", "anchor": [1.2, 0.91, -0.04] } ],
-      "viewDir": [-0.55, 0.45, 0.7], "clip": { "normal": [1, 0, 0], "point": [-1.2, 0, 0] }, "scale": "2:1", "viz": null
+      "viewDir": [-0.55, 0.45, 0.7], "clip": { "normal": [1, 0, 0], "offset": 0 }, "scale": "2:1", "viz": null
     },
     "2": {
       "name": "Hàng điểm nhiệt", "subtitle": "832 điểm",
@@ -498,7 +500,7 @@ boot();
       "phases": { "lui": "Tất cả đều tắt.", "in": "Mỗi 1/8 mm giấy chạy, một mẫu bật/tắt mới được nạp vào hàng điểm.", "day": "Tất cả đều tắt.", "xe": "Tất cả đều tắt." },
       "specs": [ { "k": "Số điểm", "v": "832" }, { "k": "Bước điểm", "v": "0,125 mm" }, { "k": "Điểm dùng cho tem 60 mm", "v": "480" }, { "k": "Thời gian nóng mỗi điểm", "v": "vài ms", "verify": true } ],
       "subCallouts": [ { "key": "a", "name": "Điểm đang nóng", "anchor": [2.71, 0.03, 0.035] }, { "key": "b", "name": "Điểm tắt trong vùng tem", "anchor": [2.88, 0.03, 0.035] }, { "key": "c", "name": "Vùng ngoài tem (không dùng)", "anchor": [3.08, 0.03, 0.035] } ],
-      "viewDir": [-0.35, 0.55, 0.76], "clip": { "normal": [1, 0, 0], "point": [2.66, 0, 0] }, "frame": { "center": [2.88, 0.03, 0.02], "radius": 0.2 }, "scale": "20:1", "viz": "dots"
+      "viewDir": [-0.35, 0.55, 0.76], "clip": { "normal": [1, 0, 0], "offset": 2.66 }, "frame": { "center": [2.88, 0.03, 0.02], "radius": 0.2 }, "scale": "20:1", "viz": "dots"
     },
     "3": {
       "name": "Trục ép cao su", "subtitle": "platen roller",
@@ -506,15 +508,15 @@ boot();
       "phases": { "lui": "Quay ngược, kéo giấy lùi 15 mm.", "in": "Quay đều, đưa giấy tới 8 dòng mỗi milimét.", "day": "Quay tiếp để khe hở dừng ở thanh xé.", "xe": "Đứng yên, giữ giấy cố định." },
       "specs": [ { "k": "Bề mặt", "v": "cao su, lõi trục kim loại", "verify": true }, { "k": "Dẫn động", "v": "mô-tơ bước qua bánh răng" }, { "k": "Vệ sinh", "v": "lau bằng cồn isopropyl", "verify": true }, { "k": "Đường kính", "v": "chưa xác định", "verify": true } ],
       "subCallouts": [ { "key": "a", "name": "Lớp cao su", "anchor": [-2.0, -0.48, 0.48] }, { "key": "b", "name": "Trục kim loại", "anchor": [-0.97, -0.48, 0.0] }, { "key": "c", "name": "Đầu trục nối bánh răng", "anchor": [3.8, -0.48, 0.0] } ],
-      "viewDir": [-0.85, 0.35, 0.4], "clip": { "normal": [1, 0, 0], "point": [-1.0, 0, 0] }, "scale": "4:1", "viz": "steps"
+      "viewDir": [-0.85, 0.35, 0.4], "clip": { "normal": [1, 0, 0], "offset": 0 }, "scale": "4:1", "viz": "steps"
     },
     "4": {
       "name": "Lò xo ép đầu in", "subtitle": "pressure springs",
       "description": "Các lò xo đè đầu in xuống trục ép cao su. Lực ép cần đều trên cả bề ngang: chỗ ép yếu thì hình in nhạt hoặc đứt nét, chỗ ép quá mạnh thì đầu in và giấy mòn nhanh. Lực này gần như không đổi trong lúc máy chạy.",
       "phases": { "lui": "Giữ lực ép để trục kéo được giấy lùi mà không trượt.", "in": "Ép đều để mọi điểm nhiệt tiếp xúc tốt với giấy.", "day": "Giữ lực ép, giấy được kẹp chặt khi đi tới.", "xe": "Giữ giấy đứng yên khi người dùng kéo tem." },
       "specs": [ { "k": "Số lò xo trong mô hình", "v": "2", "verify": true }, { "k": "Kiểu", "v": "lò xo nén" }, { "k": "Lực ép", "v": "chưa xác định", "verify": true } ],
-      "subCallouts": [ { "key": "a", "name": "Vòng lò xo", "anchor": [-0.9, 1.4, -0.63] }, { "key": "b", "name": "Mặt tì lên đầu in", "anchor": [-0.9, 0.85, -0.8] }, { "key": "c", "name": "Lực ép xuống", "anchor": [-0.9, 2.15, -0.8] } ],
-      "viewDir": [-0.5, 0.35, 0.8], "clip": { "normal": [0, 0, -1], "point": [0, 0, -0.8] }, "scale": "4:1", "viz": "force"
+      "subCallouts": [ { "key": "a", "name": "Vòng lò xo bị cắt", "anchor": [-0.73, 1.33, -0.8] }, { "key": "b", "name": "Mặt tì lên đầu in", "anchor": [-0.9, 0.85, -0.8] }, { "key": "c", "name": "Lực ép xuống", "anchor": [-0.9, 2.15, -0.8] } ],
+      "viewDir": [-0.5, 0.35, 0.8], "clip": { "normal": [0, 0, -1], "offset": 0 }, "scale": "4:1", "viz": "force"
     },
     "5": {
       "name": "Cuộn tem", "subtitle": "media roll",
@@ -522,7 +524,7 @@ boot();
       "phases": { "lui": "Quay ngược một chút khi giấy bị kéo lùi.", "in": "Bị kéo quay theo giấy.", "day": "Bị kéo quay theo giấy.", "xe": "Đứng yên." },
       "specs": [ { "k": "Đường kính cuộn tối đa", "v": "127 mm", "verify": true }, { "k": "Lõi cuộn", "v": "12,7 mm hoặc 25,4 mm", "verify": true }, { "k": "Bề rộng giấy tối đa", "v": "108 mm", "verify": true } ],
       "subCallouts": [ { "key": "a", "name": "Lõi cuộn", "anchor": [0.02, -1.7, -4.0] }, { "key": "b", "name": "Các lớp tem đã quấn", "anchor": [0.02, -0.75, -4.75] }, { "key": "c", "name": "Mép tem trên cuộn", "anchor": [3.0, -0.25, -4.0] } ],
-      "viewDir": [-0.9, 0.3, 0.3], "clip": { "normal": [1, 0, 0], "point": [0, 0, 0] }, "scale": "1:1", "viz": null
+      "viewDir": [-0.9, 0.3, 0.3], "clip": { "normal": [1, 0, 0], "offset": 0 }, "scale": "1:1", "viz": null
     },
     "6": {
       "name": "Giấy lót", "subtitle": "liner",
@@ -546,7 +548,7 @@ boot();
       "phases": { "lui": "Thấy tem, tín hiệu thấp.", "in": "Khe hở kế tiếp đi qua: tín hiệu vọt lên, máy ghi nhớ vị trí.", "day": "Thấy tem.", "xe": "Thấy tem, giấy đứng yên." },
       "specs": [ { "k": "Kiểu", "v": "xuyên sáng (đèn dưới, mắt thu trên)" }, { "k": "Vị trí trên ZD230", "v": "cố định ở giữa", "verify": true }, { "k": "Cách hàng điểm (mô hình)", "v": "22 mm" } ],
       "subCallouts": [ { "key": "a", "name": "Mắt thu", "anchor": [-1.0, 0.27, -2.2] }, { "key": "b", "name": "Đèn phát", "anchor": [-1.0, -0.28, -2.2] }, { "key": "c", "name": "Chùm sáng xuyên giấy", "anchor": [-1.0, 0.0, -2.2] } ],
-      "viewDir": [-0.85, 0.3, 0.45], "clip": { "normal": [1, 0, 0], "point": [-1.0, 0, 0] }, "scale": "5:1", "viz": "beam"
+      "viewDir": [-0.85, 0.3, 0.45], "clip": { "normal": [1, 0, 0], "offset": 0 }, "scale": "5:1", "viz": "beam"
     },
     "9": {
       "name": "Thanh xé răng cưa", "subtitle": "tear bar",
@@ -554,7 +556,7 @@ boot();
       "phases": { "lui": "Không tác dụng.", "in": "Tem đã in trượt qua bên trên.", "day": "Khe hở dừng đúng ở mép răng cưa.", "xe": "Giấy lót bị xé đứt theo răng cưa." },
       "specs": [ { "k": "Chế độ", "v": "xé tem (tear-off)" }, { "k": "Cách hàng điểm (mô hình)", "v": "15 mm", "verify": true }, { "k": "Hình răng", "v": "tam giác đều nhau" } ],
       "subCallouts": [ { "key": "a", "name": "Răng cưa", "anchor": [0.31, 0.015, 1.57] }, { "key": "b", "name": "Bản gá", "anchor": [0.31, -0.1, 1.32] }, { "key": "c", "name": "Đường xé", "anchor": [0.75, 0.05, 1.47] } ],
-      "viewDir": [-0.86, 0.3, 0.41], "clip": { "normal": [1, 0, 0], "point": [0.3, 0, 0] }, "frame": { "center": [0.3, -0.05, 1.42], "radius": 0.3 }, "scale": "8:1", "viz": "teeth"
+      "viewDir": [-0.86, 0.3, 0.41], "clip": { "normal": [1, 0, 0], "offset": 0.2 }, "frame": { "center": [0.3, -0.05, 1.42], "radius": 0.3 }, "scale": "8:1", "viz": "teeth"
     },
     "10": {
       "name": "Mô-tơ bước", "subtitle": "stepper motor",
@@ -562,7 +564,7 @@ boot();
       "phases": { "lui": "Quay ngược để lùi giấy.", "in": "Bước đều, đồng bộ với từng dòng in.", "day": "Bước tiếp cho tới khi khe hở tới thanh xé.", "xe": "Dừng, giữ nguyên vị trí." },
       "specs": [ { "k": "Kiểu", "v": "mô-tơ bước, quay hai chiều" }, { "k": "Số bước mỗi dòng in", "v": "chưa xác định", "verify": true }, { "k": "Bánh răng nhỏ (mô hình)", "v": "11 răng" } ],
       "subCallouts": [ { "key": "a", "name": "Thân mô-tơ", "anchor": [4.25, -1.19, 0.18] }, { "key": "b", "name": "Bánh răng nhỏ", "anchor": [3.75, -1.33, 0.18] }, { "key": "c", "name": "Nắp sau", "anchor": [4.8, -1.6, 0.18] } ],
-      "viewDir": [0.55, 0.35, 0.76], "clip": { "normal": [0, 0, -1], "point": [0, 0, 0.18] }, "scale": "3:1", "viz": "steps"
+      "viewDir": [0.55, 0.35, 0.76], "clip": { "normal": [0, 0, -1], "offset": 0 }, "scale": "3:1", "viz": "steps"
     },
     "11": {
       "name": "Bánh răng truyền", "subtitle": "drive gear",
@@ -570,7 +572,7 @@ boot();
       "phases": { "lui": "Quay ngược theo mô-tơ.", "in": "Quay chậm và đều.", "day": "Quay tiếp.", "xe": "Đứng yên." },
       "specs": [ { "k": "Số răng (mô hình)", "v": "30" }, { "k": "Tỉ số truyền (mô hình)", "v": "≈ 3,4 : 1", "verify": true }, { "k": "Nối với", "v": "đầu trục ép cao su" } ],
       "subCallouts": [ { "key": "a", "name": "Răng bánh lớn", "anchor": [3.75, 0.44, 0.0] }, { "key": "b", "name": "Bánh răng nhỏ của mô-tơ", "anchor": [3.75, -1.6, 0.45] }, { "key": "c", "name": "Trục ép", "anchor": [3.75, -0.48, 0.0] } ],
-      "viewDir": [0.85, 0.3, 0.45], "clip": { "normal": [0, 0, -1], "point": [0, 0, 0.0] }, "scale": "3:1", "viz": "steps"
+      "viewDir": [0.85, 0.3, 0.45], "clip": { "normal": [0, 0, -1], "offset": 0 }, "scale": "3:1", "viz": "steps"
     },
     "12": {
       "name": "Nắp vỏ sò", "subtitle": "clamshell cover",
@@ -578,7 +580,7 @@ boot();
       "phases": { "lui": "Đóng.", "in": "Đóng.", "day": "Đóng.", "xe": "Đóng; tem lấy ra ở khe phía trước." },
       "specs": [ { "k": "Kiểu mở", "v": "vỏ sò, lật lên" }, { "k": "Mở nắp khi đang in", "v": "máy dừng, báo lỗi", "verify": true } ],
       "subCallouts": [ { "key": "a", "name": "Nắp trên", "anchor": [0.0, 2.7, -3.0] }, { "key": "b", "name": "Thân dưới", "anchor": [4.6, -2.0, -1.0] }, { "key": "c", "name": "Khe ra giấy", "anchor": [0.0, 0.25, 1.8] } ],
-      "viewDir": [-0.7, 0.46, 0.55], "clip": { "normal": [1, 0, 0], "point": [0.0, 0, 0] }, "scale": "1:2", "viz": null
+      "viewDir": [-0.7, 0.46, 0.55], "clip": { "normal": [1, 0, 0], "offset": 0 }, "scale": "1:2", "viz": null
     }
   }
 }
@@ -702,9 +704,13 @@ function buildHead() {
   glow.userData.live = 'glow'; row.userData.live = 'color';
   // two coil springs pressing the head
   [[-.9, -.8], [2.5, -.8]].forEach(([x, zz]) => {
-    const pts = []; for (let i = 0; i <= 360; i++) { const t = i / 360 * Math.PI * 2 * 8; pts.push(V(x + .17 * Math.cos(t), .85 + i / 360 * .95, zz + .17 * Math.sin(t))); }
-    const coil = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 360, .028, 5), new THREE.MeshBasicMaterial({ color: 0x2c3140 }));
+    const pts = []; for (let i = 0; i <= 360; i++) { const t = i / 360 * Math.PI * 2 * 6; pts.push(V(x + .17 * Math.cos(t), .85 + i / 360 * .95, zz + .17 * Math.sin(t))); }
+    const wire = .055, mat = new THREE.MeshBasicMaterial({ color: 0x2c3140 });
+    const coil = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 360, wire, 10), mat);
     coil.userData.solid = true; pgSprings.add(coil);
+    [pts[0], pts[pts.length - 1]].forEach(p => {              // end caps make the wire watertight for stencil capping
+      const cap = new THREE.Mesh(new THREE.SphereGeometry(wire, 10, 8), mat); cap.position.copy(p); cap.userData.solid = true; pgSprings.add(cap);
+    });
   });
 }
 
@@ -980,11 +986,13 @@ function refreshOverlays() {
 function removeOverlays() { D.overlays.forEach(l2 => { l2.removeFromParent(); l2.geometry.dispose(); l2.material.dispose(); }); D.overlays = []; }
 
 /* section cut: clip the focused part, cap the cut with 45° hatching using the stencil buffer */
+const HATCH_TILE_PX = 16;                                   // one texel ≈ one screen pixel: crisp 45° lines every ~5.7 px
 const hatchTex = (() => {
-  const c = Object.assign(document.createElement('canvas'), { width: 32, height: 32 }), g = c.getContext('2d');
-  g.fillStyle = '#eef2fc'; g.fillRect(0, 0, 32, 32); g.strokeStyle = '#1c2030'; g.lineWidth = 2.2;
-  [[-16, 48, 48, -16], [-32, 32, 32, -32], [0, 64, 64, 0]].forEach(([a, b, c2, d]) => { g.beginPath(); g.moveTo(a, b); g.lineTo(c2, d); g.stroke(); });
-  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; return t;
+  const T = HATCH_TILE_PX, c = Object.assign(document.createElement('canvas'), { width: T, height: T }), g = c.getContext('2d');
+  g.fillStyle = '#f3f5fb'; g.fillRect(0, 0, T, T); g.strokeStyle = '#1c2030'; g.lineWidth = 1.6;
+  [T / 2, 3 * T / 2, -T / 2].forEach(k => { g.beginPath(); g.moveTo(k - T, T); g.lineTo(k + T, -T); g.stroke(); });   // lines x + y = k
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace;
+  t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; t.magFilter = THREE.LinearFilter; return t;
 })();
 const stencilMat = (side, op) => new THREE.MeshBasicMaterial({ depthWrite: false, depthTest: false, colorWrite: false, stencilWrite: true, stencilFunc: THREE.AlwaysStencilFunc, side, clippingPlanes: [clipPlane], stencilFail: op, stencilZFail: op, stencilZPass: op });
 function setClipping(id, planes) {
@@ -992,7 +1000,8 @@ function setClipping(id, planes) {
 }
 function addSection(id) {
   removeSection(); const clip = PARTS[id].clip; if (!clip || !D.section) return;
-  clipPlane.setFromNormalAndCoplanarPoint(V(...clip.normal).normalize(), V(...clip.point));
+  const n = V(...clip.normal).normalize(), centre = partBox(id).getCenter(V(0, 0, 0));   // through the part's centre (+ offset along n)
+  clipPlane.setFromNormalAndCoplanarPoint(n, centre.addScaledVector(n, clip.offset || 0));
   setClipping(id, [clipPlane]);
   addPhantom(id);
   PG[id].traverse(o => {
@@ -1005,7 +1014,7 @@ function addSection(id) {
   const pxPerUnit = CH * camera.zoom / VIEW_H, cap = new THREE.Mesh(new THREE.PlaneGeometry(size, size), new THREE.MeshBasicMaterial({
     map: hatchTex, side: THREE.DoubleSide, stencilWrite: true, stencilRef: 0, stencilFunc: THREE.NotEqualStencilFunc,
     stencilFail: THREE.ReplaceStencilOp, stencilZFail: THREE.ReplaceStencilOp, stencilZPass: THREE.ReplaceStencilOp }));
-  hatchTex.repeat.set(size * pxPerUnit / 9, size * pxPerUnit / 9);
+  const reps = size * pxPerUnit * renderer.getPixelRatio() / HATCH_TILE_PX; hatchTex.repeat.set(reps, reps);
   clipPlane.projectPoint(box.getCenter(V(0, 0, 0)), cap.position); cap.lookAt(cap.position.clone().sub(clipPlane.normal));
   cap.renderOrder = 1.1; cap.userData.helper = true; cap.onAfterRender = r => r.clearStencil();
   printer.add(cap); D.cap = cap;
@@ -1023,7 +1032,7 @@ function addPhantom(id) {
       if (!o.userData.silhouette) ph.computeLineDistances();
     } else if (o.isMesh && o.userData.solid) {             // a mesh without edge lines (coil) needs a visible ghost of its own
       const hasEdges = o.parent.children.some(c => c.isLine && c.userData.base);
-      ph = new THREE.Mesh(o.geometry, new THREE.MeshBasicMaterial({ color: hasEdges ? ACCENT : o.userData.base.color, transparent: true, opacity: hasEdges ? .04 : .22, depthWrite: false, side: THREE.DoubleSide, clippingPlanes: [keptPlane] }));
+      ph = new THREE.Mesh(o.geometry, new THREE.MeshBasicMaterial({ color: hasEdges ? ACCENT : o.userData.base.color, transparent: true, opacity: hasEdges ? .04 : .07, depthWrite: false, side: THREE.DoubleSide, clippingPlanes: [keptPlane] }));
     }
     if (!ph) return;
     ph.userData.helper = true; o.add(ph); D.phantoms.push(ph);
@@ -1175,19 +1184,27 @@ function drawBubble(now) {
     <line x1="${lx}" y1="${ly}" x2="${lx + 22}" y2="${ly - 14}" stroke="#16181f" stroke-width=".8"/>
     <text x="${lx + 25}" y="${ly - 16}" font-size="9" letter-spacing="1">CHI TIẾT ${b.id}</text></g>`;
 }
+/* A–A marker taken from the cut itself: the plane ∩ the part's box is a rectangle; draw its longest on-screen
+   in-plane axis through the cut centre, with arrows along the plane normal (towards the part that is kept) */
+const AXES = [V(1, 0, 0), V(0, 1, 0), V(0, 0, 1)];
 function sectionMarker() {
   if (!D.cap || D.anim || D.id === null) return '';
-  const fwd = camera.getWorldDirection(V(0, 0, 0)), n = clipPlane.normal;
-  let u = n.clone().cross(fwd); if (u.lengthSq() < 1e-4) u = n.clone().cross(V(0, 1, 0)); u.normalize();
-  const pts = partCorners(D.id), c = clipPlane.projectPoint(pts.reduce((a, p) => a.add(p), V(0, 0, 0)).multiplyScalar(1 / pts.length), V(0, 0, 0));
-  const half = Math.max(...pts.map(p => Math.abs(p.clone().sub(c).dot(u)))) * 1.1;
-  const [ax, ay] = project(c.clone().addScaledVector(u, half)), [bx, by] = project(c.clone().addScaledVector(u, -half));
-  const [nx, ny] = project(c.clone().add(n)), [cx0, cy0] = project(c);
-  let dx = nx - cx0, dy = ny - cy0; const L = Math.hypot(dx, dy) || 1; dx = dx / L * 18; dy = dy / L * 18;
-  const end = (x, y) => `<line x1="${x}" y1="${y}" x2="${x + dx}" y2="${y + dy}" stroke="#e5452f" stroke-width="1.4"/>
+  const n = clipPlane.normal, box = new THREE.Box3().setFromPoints(partCorners(D.id)), size = box.getSize(V(0, 0, 0));
+  const c = clipPlane.projectPoint(box.getCenter(V(0, 0, 0)), V(0, 0, 0));
+  let dirs = AXES.filter(a => Math.abs(a.dot(n)) < .5).map(a => ({ a, half: Math.abs(size.dot(a)) / 2 * 1.15 }));
+  if (!dirs.length) { const u = n.clone().cross(camera.getWorldDirection(V(0, 0, 0))).normalize(); dirs = [{ a: u, half: size.length() / 2 }]; }
+  let best = null;
+  for (const { a, half } of dirs) {
+    const p1 = project(c.clone().addScaledVector(a, half)), p2 = project(c.clone().addScaledVector(a, -half)), L = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]);
+    if (!best || L > best.L) best = { p1, p2, L };
+  }
+  const [cx0, cy0] = project(c), [nx, ny] = project(c.clone().add(n));
+  let dx = nx - cx0, dy = ny - cy0; const len = Math.hypot(dx, dy) || 1; dx = dx / len * 18; dy = dy / len * 18;
+  const end = ([x, y]) => `<line x1="${x}" y1="${y}" x2="${x + dx}" y2="${y + dy}" stroke="#e5452f" stroke-width="1.4"/>
     <path d="M${x + dx} ${y + dy} l${-dx * .35 - dy * .2} ${-dy * .35 + dx * .2} l${dy * .4} ${-dx * .4} Z" fill="#e5452f"/>
     <text x="${x + dx * 1.6}" y="${y + dy * 1.6 + 4}" text-anchor="middle" font-size="12" font-weight="600" fill="#e5452f">A</text>`;
-  return `<line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" stroke="#e5452f" stroke-width="1" stroke-dasharray="14 3 2 3"/>${end(ax, ay)}${end(bx, by)}`;
+  const [a1, a2] = [best.p1, best.p2];
+  return `<line x1="${a1[0]}" y1="${a1[1]}" x2="${a2[0]}" y2="${a2[1]}" stroke="#e5452f" stroke-width="1" stroke-dasharray="14 3 2 3"/>${end(a1)}${end(a2)}`;
 }
 function updateAnnotations(now) { annot.innerHTML = drawBubble(now) + sectionMarker(); }
 

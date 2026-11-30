@@ -71,6 +71,10 @@ Stats: Giấy / Điểm nhiệt / Dòng đang in / Cảm biến khe. In: "tiến
   `"web"` (moves with the paper); they hide when their point is out of sight. Shoot with the cut: `SECTION=1 node tools/shoot-details.mjs`.
 - The cut-away side is drawn as a faint dashed "phantom" (same geometry, clipped by the opposite plane) so a section never
   reads as missing geometry (My Lord's report 2026-11-30, part 9). Thin parts get a `frame` on the cut so the hatch is readable.
+- Section cut (fixed 2026-11-30 after My Lord's part-4 report): `clip = { normal, offset }` through the part's bbox centre;
+  A–A marker = longest on-screen in-plane axis of plane ∩ box. Caps need watertight solids (spring tube closed with end
+  spheres) and a screen-scale hatch (16 px tile, no mipmaps) — a minified 32 px tile blurred the lines to gray.
+  The ghost of an edge-less cut-away half must stay faint (7 %), or the part reads as uncut.
 - three.js gotcha: toggling `material.transparent` at runtime needs `material.needsUpdate = true` (OPAQUE is a shader define);
   without it a ghosted opaque mesh still renders solid.
 - Checks: `node tools/test-detail-interactions.mjs` (14 checks) and `node tools/shoot-details.mjs shots/final`
