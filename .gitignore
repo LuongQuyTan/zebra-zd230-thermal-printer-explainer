@@ -1,3 +1,6 @@
 node_modules/
 shots/
 .DS_Store
+# frames extracted from the reference screen recording: kept locally, not published
+frames/
+reference/
