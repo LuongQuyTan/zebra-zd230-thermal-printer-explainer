@@ -1,0 +1,772 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Máy in nhiệt ZD230</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%2316181f'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;1,8..60,400;1,8..60,500&display=swap&subset=vietnamese" rel="stylesheet">
+<style>
+:root{
+  --paper:#f7f7f9; --grid:#e9e9ef; --ink:#16181f; --ink2:#3a3d48; --mute:#8a8d97; --rule:#d9dae0;
+  --red:#e5452f; --blue:#3b78e3; --amber:#d98a14; --gray:#7a828e; --purple:#4b4a9a;
+  --serif:"Source Serif 4",Georgia,serif; --mono:"IBM Plex Mono",ui-monospace,monospace; --sans:Inter,system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--paper);color:var(--ink);font-family:var(--sans)}
+#viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--paper)}
+#stage{position:relative;width:1152px;height:576px;transform-origin:center center;flex:none;
+  background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:22px 22px;background-position:-6px -4px}
+.mono{font-family:var(--mono)}
+/* drawing frame + references */
+#frame{position:absolute;left:15px;top:22px;right:20px;bottom:23px;border:1px solid var(--ink)}
+.ref{position:absolute;font:400 8px var(--mono);color:var(--mute)}
+.tick{position:absolute;background:var(--ink)}
+/* header */
+#hdr{position:absolute;left:30px;top:30px;right:34px;height:17px;display:flex;align-items:center;gap:10px}
+.tag{background:var(--ink);color:#fff;font:600 9px var(--mono);letter-spacing:.12em;padding:3px 6px 2px}
+.caption{font:400 9.5px var(--mono);color:var(--ink2);letter-spacing:.02em}
+#toggles{margin-left:auto;display:flex;align-items:center;gap:14px;font:400 11px var(--sans)}
+#toggles .lbl{font:400 9px var(--mono);letter-spacing:.14em;color:var(--mute)}
+.chk{display:flex;align-items:center;gap:6px;cursor:pointer;user-select:none;color:var(--mute)}
+.chk input{display:none}
+.chk .box{width:10px;height:10px;border:1px solid #b9bbc4;position:relative;background:#fff}
+.chk input:checked + .box{border-color:var(--ink)}
+.chk input:checked + .box::after{content:"";position:absolute;inset:1.5px;background:var(--ink)}
+.chk input:checked ~ span:last-child{color:var(--ink);font-weight:500}
+/* title */
+#title{position:absolute;left:30px;top:64px;font:400 33px/31px var(--serif);letter-spacing:-.01em}
+#title em{color:var(--red);font-style:italic}
+/* section headers */
+.sec{display:flex;align-items:center;gap:7px;font:400 9px var(--mono);letter-spacing:.16em;color:var(--ink2)}
+.sec b{display:inline-grid;place-items:center;width:13px;height:13px;border:1px solid var(--ink);font-weight:500;letter-spacing:0;font-size:8.5px}
+/* scroll panels */
+.panel{position:absolute;border-top:2px solid var(--ink);overflow:hidden}
+.panel .scroll{position:absolute;inset:0 0 0 0;overflow-y:auto;scrollbar-width:none}
+.panel.overflow .scroll{right:12px}
+.panel:not(.overflow) .sbar{display:none}
+.panel .scroll::-webkit-scrollbar{display:none}
+.sbar{position:absolute;right:2px;top:6px;bottom:6px;width:6px}
+.sbar::before,.sbar::after{position:absolute;left:-1px;font-size:7px;line-height:7px;color:#6b6e78}
+.sbar::before{content:"▲";top:0}.sbar::after{content:"▼";bottom:0}
+.sbar i{position:absolute;left:0;width:6px;border-radius:3px;background:#9fa2ab}
+/* left panel */
+#left{left:25px;top:176px;width:257px;height:294px}
+#left .scroll{padding:9px 0 10px 2px}
+#phaseHead{display:flex;align-items:flex-start;gap:12px;margin:9px 0 6px}
+#pNum{font:italic 400 45px/40px var(--serif);letter-spacing:-.02em}
+#pTitle{font:400 22px/22px var(--serif);margin-top:2px}
+#pSub{font:400 9.5px var(--mono);margin-top:5px;letter-spacing:.04em}
+#pText{font:400 11.2px/15.1px var(--sans);color:#2a2c33}
+.seg{display:flex;border:1px solid var(--rule);margin:7px 0 3px;height:21px}
+.seg button{flex:1;border:0;border-left:1px solid var(--rule);background:#fff;font:400 10.5px var(--sans);color:var(--ink2);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px}
+.seg button:first-child{border-left:0}
+.seg button.on{background:var(--ink);color:#fff}
+.dot{width:6px;height:6px;border-radius:50%;display:inline-block}
+#stats{width:100%;border-collapse:collapse;font-size:11px}
+#stats td{padding:3px 0;border-bottom:1px solid #e4e5ea;height:21px}
+#stats td:last-child{text-align:right;font:500 10.5px var(--mono)}
+/* center */
+#center{position:absolute;left:282px;top:50px;right:268px;height:432px}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block}
+#callouts{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.co{position:absolute;display:flex;align-items:center;gap:6px;font:400 10.5px var(--sans);white-space:nowrap;transform:translateY(-50%)}
+.co.l{flex-direction:row-reverse}
+.co .n{width:15px;height:15px;border:1px solid var(--ink);border-radius:50%;display:grid;place-items:center;font:500 7.5px var(--mono);background:var(--paper)}
+.co .t{background:rgba(247,247,249,.82);padding:0 2px}
+/* right panel */
+#right{right:28px;top:66px;width:237px;height:482px}
+#right .scroll{padding:0 2px 0 2px}
+#gauge{display:block;margin:2px auto 0}
+.row{display:flex;justify-content:space-between;align-items:baseline;font:500 11px var(--sans)}
+.row .v{font:500 10.5px var(--mono)}
+#speed{width:100%;margin:9px 0 10px;-webkit-appearance:none;appearance:none;height:14px;background:transparent;cursor:pointer}
+#speed::-webkit-slider-runnable-track{height:2px;background:linear-gradient(90deg,var(--ink) var(--fill,50%),#d3d5dc var(--fill,50%))}
+#speed::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:#fff;border:1.5px solid var(--ink);margin-top:-6px}
+#speed::-moz-range-track{height:2px;background:#d3d5dc}#speed::-moz-range-progress{height:2px;background:var(--ink)}
+#speed::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:#fff;border:1.5px solid var(--ink)}
+.seg.slow{margin:7px 0 12px;border-color:#9ea1aa;height:23px}
+.seg.slow button{font:400 10.5px var(--mono);border-left-color:#9ea1aa}
+#chartWrap{border-top:1px solid #e4e5ea;padding-top:9px}
+#chart{display:block;margin-top:4px}
+#transport{display:flex;justify-content:center;align-items:center;gap:12px;margin:9px 0 12px}
+#transport button{width:36px;height:36px;border-radius:50%;border:1px solid var(--ink);background:#fff;cursor:pointer;display:grid;place-items:center}
+#transport button.big{width:46px;height:46px;background:var(--ink)}
+#tblock{border:1.5px solid var(--ink);font:400 7.5px var(--mono);letter-spacing:.12em;color:var(--mute)}
+#tblock .r1{display:flex;justify-content:space-between;align-items:center;padding:4px 8px;border-bottom:1px solid var(--ink)}
+#tblock .r1 b{font:400 17px var(--serif);letter-spacing:0;color:var(--ink)}
+#tblock .r2{display:grid;grid-template-columns:1.55fr .8fr .75fr}
+#tblock .r2>div{padding:5px 7px 6px;border-left:1px solid var(--ink);white-space:nowrap}
+#tblock .r2>div:first-child{border-left:0}
+#tblock .r2 b{display:block;margin-top:5px;font:500 10.5px/15px var(--mono);letter-spacing:0;color:var(--ink)}
+/* bottom timeline */
+#bottom{position:absolute;left:25px;top:487px;right:275px;height:61px;border-top:1px solid var(--ink);padding-top:9px}
+#legend{position:absolute;right:4px;top:10px;display:flex;gap:14px;font:400 10.5px var(--sans)}
+#legend span::before{content:"";display:inline-block;width:11px;height:7px;margin-right:6px;background:var(--c);vertical-align:0}
+#tl{position:absolute;left:52px;right:4px;top:33px;height:30px;cursor:pointer}
+#tlName{position:absolute;left:6px;top:35px;font:500 8px var(--mono);letter-spacing:.12em}
+#tlBar{position:absolute;left:0;right:0;top:0;height:8px;display:flex}
+#tlBar div{height:100%;font:600 7px/8px var(--mono);color:#fff;padding-left:5px;letter-spacing:.06em;position:relative}
+#tlBar i{position:absolute;top:1px;width:1px;height:6px;background:rgba(255,255,255,.8)}
+#tlTicks span{position:absolute;top:13px;font:400 8px var(--mono);color:var(--mute);transform:translateX(-2px)}
+#tlCur{position:absolute;top:-5px;width:0;height:14px}
+#tlCur::before{content:"";position:absolute;left:-4px;top:0;border:4px solid transparent;border-top:6px solid var(--ink)}
+#tlCur::after{content:"";position:absolute;left:-.5px;top:2px;width:1px;height:16px;background:var(--ink)}
+</style>
+</head>
+<body>
+<div id="viewport"><div id="stage">
+  <div id="frame"></div>
+  <div id="refs"></div>
+
+  <header id="hdr">
+    <span class="tag">HÌNH 01</span>
+    <span class="caption">Zebra ZD230 · in nhiệt 203 dpi · chế độ xé tem · mặt cắt</span>
+    <div id="toggles">
+      <span class="lbl">HIỆN</span>
+      <label class="chk"><input type="checkbox" id="tgCase" checked><span class="box"></span><span>Vỏ máy</span></label>
+      <label class="chk"><input type="checkbox" id="tgRibbon"><span class="box"></span><span>Ruy băng (bản T)</span></label>
+      <label class="chk"><input type="checkbox" id="tgMotor" checked><span class="box"></span><span>Mô-tơ</span></label>
+      <label class="chk"><input type="checkbox" id="tgLabels" checked><span class="box"></span><span>Chú thích</span></label>
+      <label class="chk"><input type="checkbox" id="tgSpin"><span class="box"></span><span>Tự xoay</span></label>
+    </div>
+  </header>
+
+  <h1 id="title">Máy in nhiệt<br><em>in một con tem</em><br>như thế nào</h1>
+
+  <section id="left" class="panel">
+    <div class="scroll" id="leftScroll">
+      <div class="sec"><b>A</b>CON TEM</div>
+      <div id="phaseHead"><div id="pNum">02</div><div><div id="pTitle">In</div><div id="pSub">"nóng"</div></div></div>
+      <p id="pText"></p>
+      <div class="seg" id="phaseSeg"></div>
+      <table id="stats"></table>
+    </div>
+    <div class="sbar"><i></i></div>
+  </section>
+
+  <section id="center">
+    <canvas id="gl"></canvas>
+    <svg id="leaders" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible"></svg>
+    <div id="callouts"></div>
+  </section>
+
+  <section id="right" class="panel">
+    <div class="scroll" id="rightScroll">
+      <svg id="gauge" width="200" height="104" viewBox="0 4 200 104"></svg>
+      <div class="row" style="margin-top:2px"><span>Tốc độ in</span><span class="v" id="speedTxt">4.0 ips · 102 mm/s</span></div>
+      <input type="range" id="speed" min="2" max="6" step="0.1" value="4">
+      <div class="row"><span>Quay chậm</span><span class="v" id="slowTxt">tốc độ 1/6</span></div>
+      <div class="seg slow" id="slowSeg">
+        <button data-v="0.05">1/20</button><button data-v="0.1667" class="on">1/6</button><button data-v="1">1x</button>
+      </div>
+      <div id="chartWrap">
+        <div class="row" style="font-weight:500">Đầu in nóng bao nhiêu theo quãng giấy</div>
+        <svg id="chart" width="225" height="96" viewBox="0 6 225 96"></svg>
+      </div>
+      <div id="transport">
+        <button id="bPrev" title="Pha trước"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 2v10M11 2 5 7l6 5Z" fill="none" stroke="#16181f" stroke-width="1.4" stroke-linejoin="round"/></svg></button>
+        <button id="bPlay" class="big" title="Chạy / dừng"><svg width="14" height="14" viewBox="0 0 14 14" id="playIcon"><path d="M4.5 3v8M9.5 3v8" stroke="#fff" stroke-width="1.6"/></svg></button>
+        <button id="bNext" title="Pha sau"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M11 2v10M3 2l6 5-6 5Z" fill="none" stroke="#16181f" stroke-width="1.4" stroke-linejoin="round"/></svg></button>
+      </div>
+      <div id="tblock">
+        <div class="r1"><span>TÊN BẢN VẼ</span><b>Zebra ZD230</b></div>
+        <div class="r2">
+          <div>SỐ BẢN VẼ<b>TKMV-ZD230-001</b></div><div>TỈ LỆ<b>KTL</b></div><div>TỜ<b>1 / 1</b></div>
+        </div>
+      </div>
+    </div>
+    <div class="sbar"><i></i></div>
+  </section>
+
+  <section id="bottom">
+    <div class="sec"><b>C</b>BIỂU ĐỒ MỘT CON TEM</div>
+    <div id="legend">
+      <span style="--c:var(--gray)">Lùi giấy</span><span style="--c:var(--red)">Đầu in nóng</span>
+      <span style="--c:var(--blue)">Đẩy ra thanh xé</span><span style="--c:var(--amber)">Chờ xé tem</span>
+    </div>
+    <div id="tlName">TEM</div>
+    <div id="tl"><div id="tlBar"></div><div id="tlTicks"></div><div id="tlCur"></div></div>
+  </section>
+</div></div>
+
+<script>
+/* ============ Phase model: one master clock `phase` 0→360° ============ */
+const PHASES = [
+  { key:'lui', a:0,   b:57,  color:'#7a828e', numColor:'#6f7480', num:'01', title:'Lùi giấy', sub:'lùi', seg:'Lùi', bar:'LÙI',
+    text:'Con tem trước vừa được xé ở thanh xé, nên đầu con tem kế tiếp đang thò ra trước đầu in 15 mm. Mô-tơ bước quay ngược trục cao su, kéo giấy lùi lại tới khi mép tem nằm đúng dưới hàng điểm nhiệt. Nhờ vậy không phí mất đoạn giấy nào.' },
+  { key:'in',  a:57,  b:224, color:'#e5452f', numColor:'#e5452f', num:'02', title:'In', sub:'nóng', seg:'In', bar:'IN',
+    text:'Giấy chạy đều dưới đầu in, mỗi milimét là 8 dòng. Đầu in có 832 điểm nhiệt, tem rộng 60 mm dùng 480 điểm trong đó; điểm nào được bật sẽ nóng lên trong vài phần nghìn giây và làm lớp giấy nhiệt chỗ đó hoá đen (bản ZD230T thì làm chảy mực từ ruy băng sang tem). Tới khe hở giữa hai tem, mọi điểm đều tắt.' },
+  { key:'day', a:224, b:283, color:'#3b78e3', numColor:'#4b4a9a', num:'03', title:'Đẩy tem ra', sub:'đẩy', seg:'Đẩy', bar:'ĐẨY',
+    text:'In xong, máy chạy thêm một đoạn để khe hở giữa hai tem dừng đúng ở thanh xé răng cưa. Máy biết chỗ dừng nhờ cảm biến khe: trong lúc in, nó đã thấy khe hở kế tiếp đi qua, vì chỗ chỉ có giấy lót mỏng thì ánh sáng lọt qua nhiều hơn.' },
+  { key:'xe',  a:283, b:360, color:'#d98a14', numColor:'#d98a14', num:'04', title:'Xé tem', sub:'xé', seg:'Xé', bar:'XÉ',
+    text:'Giấy đứng yên, máy chờ. Người dùng kéo con tem lên theo răng cưa, giấy lót đứt ngay tại khe hở. Con tem kế tiếp giờ thò ra trước đầu in, nên lần sau lại bắt đầu bằng bước lùi giấy.' },
+];
+const LABEL = { dots:480, lines:320, lenMm:40, pitchMm:43, tearMm:15, sensorMm:22, lpm:8 };
+const MM_PER_DEG = LABEL.pitchMm / (224 - 57);           // paper speed in mm per degree of phase
+
+/* Shipping-label artwork: 1 canvas px = 1 heating dot (x) × 1 printed line (y). Line 0 prints first. */
+function drawLabelArt() {
+  const c = document.createElement('canvas'); c.width = LABEL.dots; c.height = LABEL.lines;
+  const g = c.getContext('2d');
+  g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = '#000';
+  g.textBaseline = 'top';
+  g.font = '700 34px Inter, sans-serif'; g.fillText('TỚI KHO MÃ VẠCH', 18, 10);
+  g.font = '500 15px "IBM Plex Mono", monospace'; g.fillText('GIAO HÀNG NHANH · ĐN-03 · 2026-11-30', 18, 52);
+  g.font = '700 24px "IBM Plex Mono", monospace'; g.fillText('32.000đ', 330, 64);
+  g.font = '500 13px Inter, sans-serif'; g.fillText('Thu hộ COD', 18, 72);
+  g.fillRect(40, 96, 395, 5);                                   // full-width rule → tall spike
+  let x = 30, seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  while (x < 450) { const w = 2 + Math.floor(rnd() * 4) * 2; g.fillRect(x, 112, w, 76); x += w + 2 + Math.floor(rnd() * 3) * 2; }
+  g.font = '500 14px "IBM Plex Mono", monospace'; g.fillText('8 935049 501234  ·  SO 99123', 70, 192);
+  g.font = '400 13px Inter, sans-serif';
+  ['Người nhận: Kho Mã Vạch, Lô C4 KCN Hoà Khánh', 'Đà Nẵng · ĐT 0905 123 456', 'Ghi chú: hàng dễ vỡ, không gập'].forEach((t, i) => g.fillText(t, 18, 214 + i * 17));
+  g.lineWidth = 3; g.strokeRect(372, 222, 92, 36);
+  g.font = '700 22px Inter, sans-serif'; g.fillText('C4-17', 384, 229);
+  return c;
+}
+function heatProfile(canvas) {
+  const d = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
+  const rows = new Uint16Array(canvas.height);
+  for (let y = 0; y < canvas.height; y++) { let n = 0; for (let x = 0; x < canvas.width; x++) if (d[(y * canvas.width + x) * 4] < 128) n++; rows[y] = n; }
+  return rows;
+}
+
+/* Derive everything from the phase angle */
+function stateAt(phase) {
+  const p = ((phase % 360) + 360) % 360;
+  const idx = PHASES.findIndex(ph => p >= ph.a && p < ph.b);
+  const ph = PHASES[idx], u = (p - ph.a) / (ph.b - ph.a);
+  let s;                                                   // mm of the current label past the dot row
+  if (idx === 0) s = LABEL.tearMm * (1 - u);
+  else if (idx === 1) s = (p - ph.a) * MM_PER_DEG;
+  else if (idx === 2) s = LABEL.pitchMm + LABEL.tearMm * u;
+  else s = LABEL.pitchMm + LABEL.tearMm;
+  const line = idx === 1 ? Math.min(LABEL.lines, Math.floor(s * LABEL.lpm)) : (idx === 0 ? 0 : LABEL.lines);
+  const printing = idx === 1 && line < LABEL.lines;
+  const hot = printing && App.heat ? App.heat[line] : 0;
+  const travelled = idx === 0 ? 0 : (idx === 3 ? 58 : s);   // chart x: forward paper travel
+  const sensorGap = idx === 1 && s > LABEL.lenMm - LABEL.sensorMm && s < LABEL.pitchMm - LABEL.sensorMm;
+  return { phase: p, idx, u, s, line, printing, hot, travelled, sensorGap };
+}
+
+const App = window.App = { phase: 75, playing: true, slow: 1 / 6, ips: 4, heat: null, label: null, listeners: [] };
+</script>
+<script>
+/* ============ 2D UI: frame refs, panels, gauge, chart, timeline ============ */
+const $ = id => document.getElementById(id);
+const DESIGN_W = 1152, DESIGN_H = 576;
+
+function layoutStage() {
+  const vw = innerWidth, vh = innerHeight, k = Math.min(vw / DESIGN_W, vh / DESIGN_H);
+  const w = Math.max(DESIGN_W, Math.round(vw / k));
+  $('stage').style.width = w + 'px'; $('stage').style.transform = `scale(${k})`; App.scale = k;
+  buildRefs(w); App.listeners.forEach(f => f('resize'));
+}
+function buildRefs(w) {
+  const r = $('refs'); r.innerHTML = '';
+  const L = 15, T = 22, R = w - 20, B = DESIGN_H - 23, fw = R - L, fh = B - T;
+  for (let i = 1; i <= 8; i++) {
+    const x = L + (i - .5) * fw / 8;
+    [[x - 2, 11], [x - 2, B + 5]].forEach(([xx, yy]) => r.insertAdjacentHTML('beforeend', `<span class="ref" style="left:${xx}px;top:${yy}px">${i}</span>`));
+    if (i < 8) [T, B - 4].forEach(yy => r.insertAdjacentHTML('beforeend', `<i class="tick" style="left:${L + i * fw / 8}px;top:${yy}px;width:1px;height:4px"></i>`));
+  }
+  'ABCDE'.split('').forEach((c, i) => {
+    const y = T + (i + .5) * fh / 5;
+    [[5, y - 5], [R + 7, y - 5]].forEach(([xx, yy]) => r.insertAdjacentHTML('beforeend', `<span class="ref" style="left:${xx}px;top:${yy}px">${c}</span>`));
+    if (i < 4) [L, R - 4].forEach(xx => r.insertAdjacentHTML('beforeend', `<i class="tick" style="left:${xx}px;top:${T + (i + 1) * fh / 5}px;width:4px;height:1px"></i>`));
+  });
+}
+
+/* left panel */
+function buildPhaseSeg() {
+  $('phaseSeg').innerHTML = PHASES.map((p, i) => `<button data-i="${i}"><span class="dot" style="background:${p.color}"></span>${p.seg}</button>`).join('');
+  $('phaseSeg').onclick = e => { const b = e.target.closest('button'); if (b) jumpTo(+b.dataset.i); };
+}
+let shownIdx = -1;
+function renderPhaseText(st) {
+  const p = PHASES[st.idx];
+  $('pNum').textContent = p.num; $('pNum').style.color = p.numColor;
+  $('pTitle').textContent = p.title; $('pSub').textContent = `"${p.sub}"`; $('pSub').style.color = p.numColor;
+  $('pText').textContent = p.text;
+  [...$('phaseSeg').children].forEach((b, i) => b.classList.toggle('on', i === st.idx));
+  $('stats').innerHTML = ['Giấy', 'Điểm nhiệt', 'Dòng đang in', 'Cảm biến khe'].map((k, i) => `<tr><td>${k}</td><td id="sv${i}"></td></tr>`).join('');
+  fitScrollPanel('leftScroll');
+}
+function fitScrollPanel(id) {                              // reserve the scrollbar gutter only when content overflows
+  const sc = $(id), panel = sc.parentElement;
+  panel.classList.remove('overflow');
+  if (sc.scrollHeight > sc.clientHeight + 1) panel.classList.add('overflow');
+}
+const statCache = [];
+function setStat(i, text, color) {
+  if (statCache[i] === text + color) return; statCache[i] = text + color;
+  const el = $('sv' + i); el.textContent = text; el.style.color = color;
+}
+function updateStats(st) {
+  if (st.idx !== shownIdx) { shownIdx = st.idx; statCache.length = 0; renderPhaseText(st); updateScrollbar('leftScroll'); }
+  const ink = '#16181f';
+  setStat(0, ['lùi về', st.printing ? 'tiến, đang in' : 'tiến, qua khe', 'tiến ra thanh xé', 'đứng yên'][st.idx], st.idx === 1 || st.idx === 2 ? '#3b78e3' : ink);
+  setStat(1, st.hot > 0 ? `${st.hot}/480 đang nóng` : 'nguội', st.hot > 0 ? '#e5452f' : ink);
+  setStat(2, st.idx === 1 ? `${st.line}/320` : '–', ink);
+  setStat(3, st.sensorGap ? 'thấy khe' : 'thấy tem', st.sensorGap ? '#3b78e3' : ink);
+}
+
+/* custom scrollbar thumbs */
+function updateScrollbar(id) {
+  const sc = $(id), thumb = sc.parentElement.querySelector('.sbar i'), bar = thumb.parentElement;
+  const H = bar.clientHeight - 18, ratio = Math.min(1, sc.clientHeight / sc.scrollHeight);
+  const top = (sc.scrollHeight > sc.clientHeight) ? sc.scrollTop / (sc.scrollHeight - sc.clientHeight) * H * (1 - ratio) : 0;
+  thumb.style.height = H * ratio + 'px'; thumb.style.top = 9 + top + 'px';
+}
+
+/* gauge 0–160 mm/s, 240° sweep */
+const G = { cx: 100, cy: 74, r: 64, max: 160 };
+const gAng = v => (210 - v / G.max * 240) * Math.PI / 180;
+const gPt = (v, r) => [G.cx + Math.cos(gAng(v)) * r, G.cy - Math.sin(gAng(v)) * r];
+function buildGauge() {
+  let s = '';
+  const arc = (v0, v1, r) => { const [x0, y0] = gPt(v0, r), [x1, y1] = gPt(v1, r); return `M${x0} ${y0}A${r} ${r} 0 ${v1 - v0 > 120 ? 1 : 0} 1 ${x1} ${y1}`; };
+  s += `<path d="${arc(0, 160, G.r)}" fill="none" stroke="#16181f" stroke-width="1"/>`;
+  s += `<path d="${arc(148, 160, G.r - 3)}" fill="none" stroke="#e5452f" stroke-width="5"/>`;
+  for (let v = 0; v <= 160; v += 5) {
+    const major = v % 40 === 0, len = major ? 9 : (v % 10 === 0 ? 5 : 3);
+    const [x0, y0] = gPt(v, G.r), [x1, y1] = gPt(v, G.r - len);
+    s += `<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="${v >= 150 ? '#e5452f' : '#16181f'}" stroke-width="${major ? 1.2 : .7}"/>`;
+    if (major) { const [tx, ty] = gPt(v, G.r - 19); s += `<text x="${tx}" y="${ty + 3}" text-anchor="middle" font-family="IBM Plex Mono" font-size="7.5" fill="#3a3d48">${v}</text>`; }
+  }
+  s += `<text x="${G.cx}" y="${G.cy - 30}" text-anchor="middle" font-family="IBM Plex Mono" font-size="4.6" letter-spacing=".8" fill="#8a8d97">TỐC ĐỘ IN</text>`;
+  s += `<line id="gNeedle" x1="${G.cx}" y1="${G.cy}" x2="${G.cx}" y2="${G.cy - 56}" stroke="#e5452f" stroke-width="1.3"/>`;
+  s += `<circle cx="${G.cx}" cy="${G.cy}" r="4.5" fill="#fff" stroke="#16181f" stroke-width="1.2"/>`;
+  s += `<text id="gVal" x="${G.cx + 4}" y="${G.cy + 28}" text-anchor="end" font-family="IBM Plex Mono" font-weight="600" font-size="21" fill="#16181f">102</text>`;
+  s += `<text x="${G.cx + 8}" y="${G.cy + 28}" font-family="IBM Plex Mono" font-size="7.5" fill="#3a3d48">MM/S</text>`;
+  $('gauge').innerHTML = s;
+}
+function setSpeed(ips) {
+  App.ips = ips; const mms = Math.round(ips * 25.4);
+  const [x, y] = gPt(mms, 56);
+  $('gNeedle').setAttribute('x2', x); $('gNeedle').setAttribute('y2', y);
+  $('gVal').textContent = mms;
+  $('speedTxt').textContent = `${ips.toFixed(1)} ips · ${mms} mm/s`;
+  $('speed').style.setProperty('--fill', ((ips - 2) / 4 * 100) + '%');
+}
+
+/* chart: % of 480 dots hot vs paper travelled (0–58 mm) */
+const C = { x0: 30, x1: 216, y0: 82, y1: 12, max: 104, mm: 58 };
+const cx = mm => C.x0 + mm / C.mm * (C.x1 - C.x0), cy = pct => C.y0 - pct / C.max * (C.y0 - C.y1);
+function buildChart() {
+  let red = `M${cx(0)} ${cy(0)}`;
+  for (let l = 0; l < LABEL.lines; l++) { const pct = App.heat[l] / 480 * 100; red += `L${cx(l / 8).toFixed(2)} ${cy(pct).toFixed(2)}L${cx((l + 1) / 8).toFixed(2)} ${cy(pct).toFixed(2)}`; }
+  red += `L${cx(LABEL.lenMm)} ${cy(0)}L${cx(LABEL.pitchMm)} ${cy(0)}`;
+  const blue = `M${cx(LABEL.pitchMm)} ${cy(0)}L${cx(58)} ${cy(0)}`;
+  let s = '<defs><clipPath id="done"><rect id="doneR" x="0" y="0" width="0" height="112"/></clipPath></defs>';
+  [26, 52, 78].forEach(p => s += `<line x1="${C.x0}" x2="${C.x1}" y1="${cy(p)}" y2="${cy(p)}" stroke="#ececf1"/>`);
+  s += `<line x1="${C.x0}" x2="${C.x1}" y1="${cy(104)}" y2="${cy(104)}" stroke="#e2e3e8"/>`;
+  s += `<line x1="${C.x0}" x2="${C.x0}" y1="${cy(104)}" y2="${C.y0}" stroke="#9fa2ab" stroke-width=".8"/>`;
+  s += `<line x1="${C.x0}" x2="${C.x1}" y1="${C.y0}" y2="${C.y0}" stroke="#9fa2ab" stroke-width=".8"/>`;
+  s += `<text x="${C.x0 - 4}" y="${cy(104) + 3}" text-anchor="end" font-family="IBM Plex Mono" font-size="7" fill="#3a3d48">104</text>`;
+  s += `<text x="${C.x0 - 4}" y="${C.y0 + 2}" text-anchor="end" font-family="IBM Plex Mono" font-size="7" fill="#3a3d48">0</text>`;
+  s += `<text transform="translate(12 ${(C.y0 + C.y1) / 2}) rotate(-90)" text-anchor="middle" font-family="IBM Plex Mono" font-size="7" fill="#3a3d48">% điểm</text>`;
+  s += `<text x="${C.x0}" y="${C.y0 + 13}" font-family="IBM Plex Mono" font-size="7.5" fill="#3a3d48">0 mm</text>`;
+  s += `<text x="${(C.x0 + C.x1) / 2 + 6}" y="${C.y0 + 13}" text-anchor="middle" font-family="IBM Plex Mono" font-size="7.5" fill="#3a3d48">giấy đã chạy</text>`;
+  s += `<text x="${C.x1}" y="${C.y0 + 13}" text-anchor="end" font-family="IBM Plex Mono" font-size="7.5" fill="#3a3d48">58 mm</text>`;
+  s += `<path d="${red}" fill="none" stroke="#e5452f" stroke-opacity=".28" stroke-width="1"/>`;
+  s += `<path d="${blue}" fill="none" stroke="#3b78e3" stroke-opacity=".3" stroke-width="1.4"/>`;
+  s += `<g clip-path="url(#done)"><path d="${red}" fill="none" stroke="#e5452f" stroke-width="1.1"/><path d="${blue}" fill="none" stroke="#3b78e3" stroke-width="1.6"/></g>`;
+  s += `<circle id="cDot" r="3.2" fill="#fff" stroke="#16181f" stroke-width="1"/>`;
+  $('chart').innerHTML = s;
+}
+function updateChart(st) {
+  const x = cx(st.travelled), pct = st.printing ? st.hot / 480 * 100 : 0;
+  $('doneR').setAttribute('width', x); $('cDot').setAttribute('cx', x); $('cDot').setAttribute('cy', cy(pct));
+}
+
+/* timeline 0–360° */
+function buildTimeline() {
+  $('tlBar').innerHTML = PHASES.map(p => `<div style="width:${(p.b - p.a) / 3.6}%;background:${p.color}">${p.bar}</div>`).join('');
+  const segIn = $('tlBar').children[1];
+  [0, (127 - 57) / (224 - 57) * 100].forEach(pc => segIn.insertAdjacentHTML('beforeend', `<i style="left:${pc}%"></i>`));
+  $('tlTicks').innerHTML = Array.from({ length: 9 }, (_, i) => `<span style="left:${i * 12.5}%">${i * 45}°</span>`).join('');
+  const scrub = e => { const r = $('tl').getBoundingClientRect(); App.phase = Math.max(0, Math.min(359.9, (e.clientX - r.left) / r.width * 360)); };
+  $('tl').addEventListener('pointerdown', e => { $('tl').setPointerCapture(e.pointerId); scrub(e); $('tl').onpointermove = scrub; });
+  $('tl').addEventListener('pointerup', () => { $('tl').onpointermove = null; });
+}
+
+/* controls */
+function jumpTo(i) { App.phase = PHASES[(i + 4) % 4].a + 0.01; }
+function wireControls() {
+  $('speed').oninput = e => setSpeed(+e.target.value);
+  $('slowSeg').onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    [...$('slowSeg').children].forEach(x => x.classList.toggle('on', x === b));
+    App.slow = +b.dataset.v; $('slowTxt').textContent = 'tốc độ ' + b.textContent;
+  };
+  $('bPlay').onclick = () => {
+    App.playing = !App.playing;
+    $('playIcon').innerHTML = App.playing ? '<path d="M4.5 3v8M9.5 3v8" stroke="#fff" stroke-width="1.6"/>' : '<path d="M4.5 2.5v9l7-4.5Z" fill="#fff"/>';
+  };
+  $('bPrev').onclick = () => { const st = stateAt(App.phase); jumpTo(st.u > .15 ? st.idx : st.idx - 1); };
+  $('bNext').onclick = () => jumpTo(stateAt(App.phase).idx + 1);
+  ['leftScroll', 'rightScroll'].forEach(id => $(id).addEventListener('scroll', () => updateScrollbar(id)));
+}
+
+/* master clock */
+let last = performance.now();
+function tick(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (App.playing) App.phase = (App.phase + dt * (App.ips * 25.4 / MM_PER_DEG) * App.slow) % 360;
+  const st = App.state = stateAt(App.phase);
+  updateStats(st); updateChart(st);
+  $('tlCur').style.left = (st.phase / 360 * 100) + '%';
+  App.listeners.forEach(f => f('frame', st, dt));
+  requestAnimationFrame(tick);
+}
+
+async function boot() {
+  try { await document.fonts.ready; } catch (e) { /* fonts optional */ }
+  App.label = drawLabelArt(); App.heat = heatProfile(App.label);
+  buildPhaseSeg(); buildGauge(); setSpeed(4); buildChart(); buildTimeline(); wireControls();
+  layoutStage(); addEventListener('resize', layoutStage);
+  fitScrollPanel('rightScroll'); updateScrollbar('rightScroll');
+  requestAnimationFrame(t => { last = t; tick(t); });
+  App.ready = true; App.listeners.forEach(f => f('ready'));
+}
+boot();
+</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+/* ============ 3D cutaway: line-art printer built from primitives (1 unit = 10 mm) ============ */
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const INK = 0x1c2030, HEAD_BLUE = 0xa9c2f2, DARK = 0x3b4050;
+const lineMat = new THREE.LineBasicMaterial({ color: INK, transparent: true, opacity: .88 });
+const dashMat = new THREE.LineDashedMaterial({ color: INK, dashSize: .13, gapSize: .09, transparent: true, opacity: .5 });
+const fillMat = (color, opacity, depthWrite = false) => new THREE.MeshBasicMaterial({ color, transparent: opacity < 1, opacity, depthWrite, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const silhouettes = [];                                   // profile extrusions whose outline depends on the view
+
+/* mesh + crisp edges */
+function part(geo, color, opacity, { dashed = false, threshold = 25, depthWrite = false } = {}) {
+  const g = new THREE.Group();
+  g.add(new THREE.Mesh(geo, fillMat(color, opacity, depthWrite)));
+  const e = new THREE.LineSegments(new THREE.EdgesGeometry(geo, threshold), dashed ? dashMat : lineMat);
+  if (dashed) e.computeLineDistances();
+  g.add(e); return g;
+}
+
+/* Closed 2D profile in the (z,y) plane extruded along x. Draws end profiles, sharp-corner generators,
+   and view-dependent silhouette generators so curved surfaces read like a hand drawing. */
+function profileX(pts, sharp, x0, x1, color, opacity, { dashed = false, depthWrite = false } = {}) {
+  let area = 0; pts.forEach((p, i) => { const q = pts[(i + 1) % pts.length]; area += p[0] * q[1] - q[0] * p[1]; });
+  if (area < 0) { pts = pts.slice().reverse(); sharp = new Set([...sharp].map(i => pts.length - 1 - i)); }
+  const g = new THREE.Group(), mat = dashed ? dashMat : lineMat, n = pts.length;
+  const geo = new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(([z, y]) => new THREE.Vector2(z, y))), { depth: x1 - x0, bevelEnabled: false, curveSegments: 1 });
+  geo.rotateY(-Math.PI / 2); geo.translate(x1, 0, 0);
+  g.add(new THREE.Mesh(geo, fillMat(color, opacity, depthWrite)));
+  [x0, x1].forEach(x => { const l = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts.map(([z, y]) => V(x, y, z))), mat); if (dashed) l.computeLineDistances(); g.add(l); });
+  const gen = []; sharp.forEach(i => { const [z, y] = pts[i]; gen.push(V(x0, y, z), V(x1, y, z)); });
+  if (gen.length) { const l = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(gen), mat); if (dashed) l.computeLineDistances(); g.add(l); }
+  const edgeN = pts.map((p, i) => { const q = pts[(i + 1) % n]; const ez = q[0] - p[0], ey = q[1] - p[1], L = Math.hypot(ez, ey) || 1; return [ey / L, -ez / L]; });
+  const sil = new THREE.LineSegments(new THREE.BufferGeometry(), mat);
+  sil.geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(16 * 6), 3));
+  g.add(sil);
+  silhouettes.push({ g, sil, pts, edgeN, sharp, x0, x1, dashed });
+  return g;
+}
+const tmpQ = new THREE.Quaternion(), tmpD = new THREE.Vector3();
+function updateSilhouettes(camera) {
+  const dir = camera.getWorldDirection(new THREE.Vector3());
+  for (const s of silhouettes) {
+    if (!s.g.visible) continue;
+    s.g.getWorldQuaternion(tmpQ); tmpD.copy(dir).applyQuaternion(tmpQ.invert());
+    const arr = s.sil.geometry.attributes.position.array, n = s.pts.length; let k = 0;
+    for (let i = 0; i < n && k < 16; i++) {
+      const a = s.edgeN[(i - 1 + n) % n], b = s.edgeN[i];
+      if (s.sharp.has(i) || Math.sign(a[0] * tmpD.z + a[1] * tmpD.y) === Math.sign(b[0] * tmpD.z + b[1] * tmpD.y)) continue;
+      const [z, y] = s.pts[i]; arr.set([s.x0, y, z, s.x1, y, z], k * 6); k++;
+    }
+    s.sil.geometry.setDrawRange(0, k * 2); s.sil.geometry.attributes.position.needsUpdate = true;
+    if (s.dashed) s.sil.computeLineDistances();
+  }
+}
+const circlePts = (cz, cy, r, n = 48) => Array.from({ length: n }, (_, i) => { const t = i / n * Math.PI * 2; return [cz + r * Math.cos(t), cy + r * Math.sin(t)]; });
+const ringX = (x, cy, cz, r, mat = lineMat, n = 64) => new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(Array.from({ length: n }, (_, i) => { const t = i / n * Math.PI * 2; return V(x, cy + r * Math.sin(t), cz + r * Math.cos(t)); })), mat);
+function roundedProfile(z0, z1, y0, y1, rBack, rFront, seg = 10) {
+  const p = [[z0, y0], [z1, y0]];
+  for (let i = 0; i <= seg; i++) { const t = i / seg * Math.PI / 2; p.push([z1 - rFront + rFront * Math.cos(t), y1 - rFront + rFront * Math.sin(t)]); }
+  for (let i = 0; i <= seg; i++) { const t = Math.PI / 2 + i / seg * Math.PI / 2; p.push([z0 + rBack + rBack * Math.cos(t), y1 - rBack + rBack * Math.sin(t)]); }
+  return { pts: p, sharp: new Set([0, 1]) };
+}
+function gearShape(r, teeth, depth) {
+  const s = new THREE.Shape(), n = teeth * 4;
+  for (let i = 0; i <= n; i++) { const t = i / n * Math.PI * 2, rr = (i % 4 < 2) ? r : r * .86; const x = rr * Math.cos(t), y = rr * Math.sin(t); i ? s.lineTo(x, y) : s.moveTo(x, y); }
+  const hole = new THREE.Path(); hole.absarc(0, 0, r * .18, 0, Math.PI * 2, true); s.holes.push(hole);
+  const geo = new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: false, curveSegments: 12 });
+  geo.translate(0, 0, -depth / 2); geo.rotateY(Math.PI / 2); return geo;
+}
+
+/* ---------- geometry constants (world units = 10 mm; paper plane y = 0; dot row at z = 0) ---------- */
+const W3 = { rollR: 1.45, rollZ: -4.0, flatZ: -2.45, rollX: 3.4, platenR: .48, headZ0: -1.75, headZ1: .06, tearZ: 1.5, sensorZ: -2.2, labelW: 6.0, linerW: 6.8, gearX: 3.75, gearR: .92 };
+W3.rollY = -W3.rollR - .25;
+const scene = new THREE.Scene();
+const printer = new THREE.Group(); scene.add(printer);
+// ---- PARTS ----
+const P = {};                                             // named parts the animation drives
+
+function buildRoll() {
+  const { rollR: R, rollZ: z, rollY: y, rollX: X } = W3;
+  const spin = new THREE.Group(); spin.position.set(0, y, z);
+  spin.add(profileX(circlePts(0, 0, R, 64), new Set(), -X, X, 0xfcfcfd, .96, { depthWrite: true }));
+  [R * .84, R * .7, R * .56].forEach(r => spin.add(ringX(-X - .002, 0, 0, r, new THREE.LineBasicMaterial({ color: INK, transparent: true, opacity: .35 }))));
+  spin.add(ringX(-X - .002, 0, 0, .42));                                   // core
+  [-W3.labelW / 2, W3.labelW / 2].forEach(x => spin.add(ringX(x, 0, 0, R + .004, new THREE.LineBasicMaterial({ color: INK, transparent: true, opacity: .55 }))));
+  const gaps = []; for (let k = 0; k < 6; k++) { const t = k / 6 * Math.PI * 2 + .4; gaps.push(V(-W3.labelW / 2, R * Math.sin(t) * 1.002, R * Math.cos(t) * 1.002), V(W3.labelW / 2, R * Math.sin(t) * 1.002, R * Math.cos(t) * 1.002)); }
+  spin.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(gaps), new THREE.LineBasicMaterial({ color: INK, transparent: true, opacity: .45 })));
+  printer.add(spin); P.roll = spin;
+  // spindle hub + lever (does not spin)
+  const hub = profileX(circlePts(0, 0, .32, 32), new Set(), -X - .35, -X, 0x9aa0ad, .9, { depthWrite: true });
+  hub.position.set(0, y, z); printer.add(hub);
+  const lever = part(new THREE.BoxGeometry(.14, 1.1, .36), 0x8c919c, .95, { depthWrite: true });
+  lever.position.set(-X - .45, y - .45, z + .05); lever.rotation.x = -.18; printer.add(lever);
+}
+
+function buildHead() {
+  const { headZ0: z0, headZ1: z1 } = W3, len = 6.5;
+  const head = part(new THREE.BoxGeometry(len, .78, z1 - z0), HEAD_BLUE, .24);
+  head.position.set(.05, .03 + .39, (z0 + z1) / 2); printer.add(head);
+  const rail = part(new THREE.BoxGeometry(len, .12, .12), HEAD_BLUE, .5); rail.position.set(.05, .85, z1 - .1); printer.add(rail);
+  // heated dot row: dark base line + red glow driven by the print state
+  const row = new THREE.Mesh(new THREE.BoxGeometry(W3.labelW + .6, .035, .05), new THREE.MeshBasicMaterial({ color: INK }));
+  row.position.set(0, .03, z1 - .06); printer.add(row);
+  const glow = new THREE.Mesh(new THREE.BoxGeometry(W3.labelW, .09, .16), new THREE.MeshBasicMaterial({ color: 0xff3a1e, transparent: true, opacity: 0, depthWrite: false }));
+  glow.position.copy(row.position); printer.add(glow); P.glow = glow; P.dotRow = row;
+  // two coil springs pressing the head
+  [[-.9, -.8], [2.5, -.8]].forEach(([x, zz]) => {
+    const pts = []; for (let i = 0; i <= 360; i++) { const t = i / 360 * Math.PI * 2 * 8; pts.push(V(x + .17 * Math.cos(t), .85 + i / 360 * .95, zz + .17 * Math.sin(t))); }
+    const coil = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 360, .028, 5), new THREE.MeshBasicMaterial({ color: 0x2c3140 }));
+    printer.add(coil);
+  });
+}
+
+function buildDrive() {
+  const { platenR: r, gearX, gearR } = W3;
+  const platen = profileX(circlePts(0, 0, r, 40), new Set(), -3.65, 3.65, 0x5a6072, .85, { depthWrite: true });
+  const spinP = new THREE.Group(); spinP.position.set(0, -r, 0); spinP.add(platen);
+  const shaft = profileX(circlePts(0, 0, .09, 16), new Set(), -3.95, gearX + .1, 0xb4b8c2, 1, { depthWrite: true }); spinP.add(shaft);
+  const marks = []; for (let k = 0; k < 4; k++) { const t = k * Math.PI / 2; marks.push(V(-3.66, r * .6 * Math.sin(t), r * .6 * Math.cos(t)), V(-3.66, 0, 0)); }
+  spinP.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(marks), lineMat));
+  printer.add(spinP); P.platen = spinP;
+  const drive = new THREE.Group(); printer.add(drive); P.drive = drive;
+  const gear = part(gearShape(gearR, 30, .1), 0xc9ced8, .55, { threshold: 10 }); gear.position.set(gearX, -r, 0); drive.add(gear); P.gear = gear;
+  const pinion = part(gearShape(.27, 11, .1), 0xc9ced8, .7, { threshold: 10 }); pinion.position.set(gearX, -r - gearR - .2, .18); drive.add(pinion); P.pinion = pinion;
+  const motor = part(new THREE.BoxGeometry(.8, .82, .82), 0x7c8292, .55); motor.position.set(gearX + .5, pinion.position.y, .18); drive.add(motor);
+  const can = profileX(circlePts(0, 0, .3, 24), new Set(), gearX + .9, gearX + 1.05, 0x7c8292, .6); can.position.set(0, pinion.position.y, .18); drive.add(can);
+}
+
+function buildSensorTearBar() {
+  const sensor = part(new THREE.BoxGeometry(.42, .2, .38), DARK, .9, { depthWrite: true });
+  sensor.position.set(-1.0, .17, W3.sensorZ); printer.add(sensor);
+  const len = 7.2, s = new THREE.Shape(); s.moveTo(-len / 2, 0); s.lineTo(len / 2, 0); s.lineTo(len / 2, .14);
+  for (let i = 0, n = 72; i <= n; i++) s.lineTo(len / 2 - i * len / n, .14 + (i % 2 ? .07 : 0));
+  const geo = new THREE.ExtrudeGeometry(s, { depth: .05, bevelEnabled: false }); geo.rotateX(Math.PI / 2);
+  const bar = part(geo, 0xb9bdc8, .8, { threshold: 30 }); bar.position.set(.1, .04, W3.tearZ - .12); printer.add(bar);
+  const back = part(new THREE.BoxGeometry(len, .22, .1), 0xb9bdc8, .6); back.position.set(.1, -.08, W3.tearZ - .18); printer.add(back);
+}
+
+function buildCasing() {
+  const casing = new THREE.Group(); printer.add(casing); P.casing = casing;
+  const base = part(new THREE.BoxGeometry(8.9, 3.8, 7.7), 0xdde3f1, .16, { dashed: true }); base.position.set(.15, -1.65, -1.95); casing.add(base);
+  const { pts, sharp } = roundedProfile(-5.8, 1.3, .25, 2.7, 1.3, 2.2, 12);
+  casing.add(profileX(pts, sharp, -4.3, 4.6, 0xdfe6f4, .16, { dashed: true }));
+  const deck = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([V(-3.7, .02, -4.6), V(4.1, .02, -4.6), V(4.1, .02, 1.75), V(-3.7, .02, 1.75)]), dashMat);
+  deck.computeLineDistances(); casing.add(deck);
+}
+
+function buildRibbon() {
+  const rib = new THREE.Group(); rib.visible = false; printer.add(rib); P.ribbon = rib;
+  const supply = profileX(circlePts(0, 0, .62, 40), new Set(), -3.3, 3.3, 0x2a2e3a, .55); supply.position.set(0, 1.7, -2.1); rib.add(supply); P.ribSupply = supply;
+  const take = profileX(circlePts(0, 0, .45, 40), new Set(), -3.3, 3.3, 0x2a2e3a, .55); take.position.set(0, 1.55, .95); rib.add(take); P.ribTake = take;
+  const film = new THREE.MeshBasicMaterial({ color: 0x1c2030, transparent: true, opacity: .16, side: THREE.DoubleSide, depthWrite: false });
+  // ribbon film path (supply → under the head → take-up); each strip spans x, so a rotation about x orients it
+  [[V(0, 1.1, -2.1), V(0, .05, -1.2)], [V(0, .05, -1.2), V(0, .05, .14)], [V(0, .05, .14), V(0, 1.12, .95)]].forEach(([a, b]) => {
+    const dir = b.clone().sub(a), m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), film);
+    m.position.copy(a).add(b).multiplyScalar(.5); m.scale.set(6.4, dir.length(), 1);
+    m.quaternion.setFromUnitVectors(V(0, 1, 0), dir.normalize()); rib.add(m);
+  });
+}
+buildRoll(); buildHead(); buildDrive(); buildSensorTearBar(); buildCasing(); buildRibbon();
+// ---- PAPER ----
+const ROLL_TOP_Z = W3.flatZ, PITCH = LABEL.pitchMm / 10, LEN = LABEL.lenMm / 10;
+const printCanvas = Object.assign(document.createElement('canvas'), { width: LABEL.dots, height: LABEL.lines });
+const printCtx = printCanvas.getContext('2d');
+const printTex = new THREE.CanvasTexture(printCanvas);
+printTex.flipY = false; printTex.colorSpace = THREE.SRGBColorSpace; printTex.anisotropy = 8;
+printTex.repeat.set(-1, 1); printTex.offset.set(1, 0);                 // text reads from +x to −x, like the video
+
+function makeSheet(width, color, opacity, map) {
+  const g = new THREE.Group(), geo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
+  g.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color, ...(map ? { map } : {}), transparent: opacity < 1, opacity, side: THREE.DoubleSide, depthWrite: opacity >= 1 })));
+  g.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([V(-.5, 0, -.5), V(.5, 0, -.5), V(.5, 0, .5), V(-.5, 0, .5)]), new THREE.LineBasicMaterial({ color: INK, transparent: true, opacity: .6 })));
+  g.userData.width = width; return g;
+}
+function placeSheet(sheet, z0, z1, y) {                    // stretch a unit sheet over [z0, z1]
+  sheet.visible = z1 - z0 > .005; if (!sheet.visible) return;
+  sheet.position.set(0, y, (z0 + z1) / 2); sheet.scale.set(sheet.userData.width, 1, z1 - z0);
+}
+const liner = makeSheet(W3.linerW, 0xeef0f4, .92); printer.add(liner);
+// sloped web from the roll top up to the flat paper path
+const slope = makeSheet(W3.linerW, 0xf3f4f7, .95); printer.add(slope);
+{ const a = V(0, W3.rollY + W3.rollR, W3.rollZ), b = V(0, 0, W3.flatZ), d = b.clone().sub(a);
+  slope.position.copy(a).add(b).multiplyScalar(.5); slope.scale.set(W3.linerW, 1, d.length()); slope.rotation.x = Math.atan2(d.y, d.z); }
+const labels = [makeSheet(W3.labelW, 0xffffff, 1, printTex), makeSheet(W3.labelW, 0xffffff, 1), makeSheet(W3.labelW, 0xffffff, 1)];
+labels.slice(1).forEach(l => printer.add(l));
+const tearPivot = new THREE.Group(); tearPivot.position.set(0, 0, W3.tearZ); printer.add(tearPivot); tearPivot.add(labels[0]);
+
+let printedLine = -1;
+function updatePrintTexture(line) {
+  if (line === printedLine) return; printedLine = line;
+  printCtx.fillStyle = '#fff'; printCtx.fillRect(0, 0, LABEL.dots, LABEL.lines);
+  if (line > 0) printCtx.drawImage(App.label, 0, 0, LABEL.dots, line, 0, 0, LABEL.dots, line);
+  printTex.needsUpdate = true;
+}
+const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+
+function updatePaper(st) {
+  const lead = st.s / 10, torn = st.idx === 3 && st.u > .3;
+  const front = torn ? lead - PITCH + .15 : lead + .15;
+  placeSheet(liner, ROLL_TOP_Z, front, -.004);
+  for (let k = 0; k < 3; k++) {
+    const zl = lead - PITCH * k, zt = zl - LEN;
+    const z0 = Math.max(zt, ROLL_TOP_Z), z1 = k === 0 && torn ? zl : Math.min(zl, front);
+    if (k === 0) {                                          // printed label: crop the texture to the visible part
+      placeSheet(labels[0], z0 - W3.tearZ, z1 - W3.tearZ, 0);
+      printTex.offset.y = (zl - z1) / LEN; printTex.repeat.y = (z1 - z0) / LEN;
+    } else placeSheet(labels[k], z0, z1, .001);
+  }
+  const lift = st.idx === 3 ? smooth(.3, .75, st.u) : 0;
+  tearPivot.rotation.x = -lift * .42; tearPivot.position.y = lift * .35;
+  labels[0].visible = labels[0].visible && !(st.idx === 3 && st.u > .9);
+  updatePrintTexture(st.idx === 0 ? 0 : st.line);
+}
+
+// ---- CAMERA / RENDERER ----
+const canvas = document.getElementById('gl');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+renderer.setClearColor(0x000000, 0);
+const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, .1, 300);
+const TARGET = V(.1, -1.1, -1.7), VIEW_H = 12.2;
+camera.position.copy(TARGET).add(V(-.696, .458, .553).normalize().multiplyScalar(80)); camera.lookAt(TARGET);
+const controls = new OrbitControls(camera, canvas);
+controls.target.copy(TARGET); controls.enableZoom = false; controls.enablePan = false; controls.enableDamping = true;
+controls.autoRotateSpeed = 1.2; controls.update();
+let CW = 600, CH = 432;
+function resize() {
+  const el = document.getElementById('center'); CW = el.clientWidth; CH = el.clientHeight;
+  renderer.setPixelRatio(Math.min(2.5, devicePixelRatio * (App.scale || 1))); renderer.setSize(CW, CH, false);
+  const a = CW / CH; camera.left = -VIEW_H * a / 2; camera.right = VIEW_H * a / 2; camera.top = VIEW_H / 2; camera.bottom = -VIEW_H / 2;
+  camera.updateProjectionMatrix(); layoutCallouts();
+}
+
+// ---- CALLOUTS (HTML labels + SVG leaders, anchors projected every frame) ----
+const CALLOUTS = [
+  ['l', 12, 'Nắp vỏ sò', 131, () => V(-3.6, 3.3, -2.9)],
+  ['l', 8, 'Cảm biến khe', 196, () => V(-1.0, .27, W3.sensorZ)],
+  ['l', 6, 'Giấy lót', 219, () => V(-3.4, -.2, -3.0)],
+  ['l', 5, 'Cuộn tem', 247, () => V(-3.4, W3.rollY + .55, W3.rollZ - 1.3)],
+  ['l', 1, 'Đầu in nhiệt', 269, () => V(-3.15, .12, W3.headZ1)],
+  ['l', 3, 'Trục ép cao su', 293, () => V(-3.65, -W3.platenR, 0)],
+  ['r', 11, 'Bánh răng truyền', 202, () => V(W3.gearX, -W3.platenR + W3.gearR, 0)],
+  ['r', 4, 'Lò xo ép đầu in', 225, () => V(-.9, 1.35, -.8)],
+  ['r', 7, 'Con tem', 247, () => V(2.0, 0, Math.max(.45, App.state ? App.state.s / 10 - 2.6 : .45))],
+  ['r', 10, 'Mô-tơ bước', 270, () => V(W3.gearX + .9, -W3.platenR - W3.gearR - .2 - .3, .6)],
+  ['r', 2, 'Hàng điểm nhiệt (832 điểm)', 293, () => V(-2.2, .03, W3.headZ1 - .06)],
+  ['r', 9, 'Thanh xé răng cưa', 316, () => V(-2.8, .05, W3.tearZ)],
+];
+const SVGNS = 'http://www.w3.org/2000/svg', coLayer = document.getElementById('callouts'), leaderSvg = document.getElementById('leaders');
+const coEls = CALLOUTS.map(([side, n, text]) => {
+  const d = document.createElement('div'); d.className = 'co ' + side;
+  d.innerHTML = `<span class="n">${n}</span><span class="t">${text}</span>`; coLayer.appendChild(d);
+  const line = document.createElementNS(SVGNS, 'line'), dot = document.createElementNS(SVGNS, 'circle');
+  line.setAttribute('stroke', '#16181f'); line.setAttribute('stroke-width', '.8'); dot.setAttribute('r', '1.8'); dot.setAttribute('fill', '#16181f');
+  leaderSvg.append(line, dot); return { d, line, dot, x: 0 };
+});
+const colX = side => side === 'l' ? CW / 2 - 200 : CW / 2 + 140;
+const CO_GAP = 23, CO_MARGIN = 14;
+function layoutCallouts() {                                 // x is fixed per column; y follows the anchors
+  CALLOUTS.forEach(([side], i) => {
+    const e = coEls[i], x = colX(side); e.x = side === 'l' ? x + 7.5 : x - 7.5;
+    if (side === 'l') { e.d.style.right = (CW - x - 7.5) + 'px'; e.d.style.left = 'auto'; } else e.d.style.left = (x - 7.5) + 'px';
+  });
+}
+/* Stack one column: keep each label at its anchor's height, merging overlapping labels into centred clusters. */
+function stackColumn(items) {
+  items.sort((a, b) => a.ay - b.ay);
+  const clusters = [];
+  for (const it of items) {
+    clusters.push({ items: [it], top: it.ay });
+    while (clusters.length > 1) {
+      const b = clusters[clusters.length - 1], a = clusters[clusters.length - 2];
+      if (a.top + a.items.length * CO_GAP <= b.top) break;
+      a.items.push(...b.items); clusters.pop();
+      a.top = a.items.reduce((sum, x, k) => sum + x.ay - k * CO_GAP, 0) / a.items.length;
+    }
+  }
+  for (const c of clusters) {
+    c.top = Math.min(Math.max(c.top, CO_MARGIN), CH - CO_MARGIN - (c.items.length - 1) * CO_GAP);
+    c.items.forEach((it, k) => it.y = c.top + k * CO_GAP);
+  }
+}
+const tmpV = new THREE.Vector3();
+function updateCallouts() {
+  printer.updateMatrixWorld();
+  const cols = { l: [], r: [] };
+  CALLOUTS.forEach((c, i) => {
+    tmpV.copy(c[4]()).applyMatrix4(printer.matrixWorld).project(camera);
+    cols[c[0]].push({ i, ax: (tmpV.x + 1) / 2 * CW, ay: (1 - tmpV.y) / 2 * CH });
+  });
+  [cols.l, cols.r].forEach(col => { stackColumn(col); col.forEach(({ i, ax, ay, y }) => {
+    const e = coEls[i];
+    if (e.y !== y) { e.y = y; e.d.style.top = y + 'px'; }
+    e.line.setAttribute('x1', e.x); e.line.setAttribute('y1', y); e.line.setAttribute('x2', ax); e.line.setAttribute('y2', ay);
+    e.dot.setAttribute('cx', ax); e.dot.setAttribute('cy', ay);
+  }); });
+}
+
+// ---- TOGGLES ----
+const bind = (id, fn) => { const el = document.getElementById(id); el.addEventListener('change', () => fn(el.checked)); fn(el.checked); };
+bind('tgCase', v => P.casing.visible = v);
+bind('tgRibbon', v => P.ribbon.visible = v);
+bind('tgMotor', v => P.drive.visible = v);
+bind('tgLabels', v => { coLayer.style.display = leaderSvg.style.display = v ? '' : 'none'; });
+bind('tgSpin', v => controls.autoRotate = v);
+
+// ---- FRAME UPDATE: everything derives from the phase state ----
+let laps = 0, lastPhase = null;
+function paperTravel(st) {                                // mm of web moved since cycle start (net +43 per lap)
+  if (lastPhase !== null) { if (st.phase < lastPhase - 180) laps++; else if (st.phase > lastPhase + 180) laps--; }
+  lastPhase = st.phase;
+  const inCycle = [-15 * st.u, -15 + st.s, 28 + 15 * st.u, 43][st.idx];
+  return (laps * 43 + inCycle) / 10;
+}
+function update(st) {
+  const travel = paperTravel(st);
+  P.roll.rotation.x = travel / W3.rollR;
+  P.platen.rotation.x = travel / W3.platenR; P.gear.rotation.x = P.platen.rotation.x;
+  P.pinion.rotation.x = -travel / W3.platenR * (W3.gearR / .27);
+  P.ribSupply.rotation.x = travel / .62; P.ribTake.rotation.x = travel / .45;
+  P.glow.material.opacity = st.printing && st.hot > 0 ? .3 + .7 * st.hot / 480 : 0;
+  P.dotRow.material.color.setHex(st.printing && st.hot > 0 ? 0xd9442f : INK);
+  updatePaper(st);
+  controls.update(); updateSilhouettes(camera);
+  renderer.render(scene, camera); updateCallouts();
+}
+App.listeners.push((ev, st) => { if (ev === 'frame') update(st); else if (ev === 'resize') resize(); });
+resize(); App.ready3d = true;
+</script></script>
+</body>
+</html>
