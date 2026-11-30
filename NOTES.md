@@ -66,6 +66,9 @@ Stats: Giấy / Điểm nhiệt / Dòng đang in / Cảm biến khe. In: "tiến
   description, phases{lui,in,day,xe}, specs[{k,v,verify}], subCallouts[{key,name,anchor}], viewDir, clip{normal,point},
   optional frame{center,radius}, scale, viz). Coordinates are printer space (1 unit = 10 mm). Rendering code holds no part text.
 - Rule for `clip`: `dot(viewDir, clip.normal)` must be negative, otherwise the hatched cut face points away from the camera.
+- «Mặt cắt» is OFF by default (My Lord, 2026-11-30: cut-by-default read as broken parts). Sheets (6 liner, 7 label)
+  have `clip: null`. Sub-callout anchors may set `relativeTo: "label"` (rides the current label, incl. tear lift) or
+  `"web"` (moves with the paper); they hide when their point is out of sight. Shoot with the cut: `SECTION=1 node tools/shoot-details.mjs`.
 - The cut-away side is drawn as a faint dashed "phantom" (same geometry, clipped by the opposite plane) so a section never
   reads as missing geometry (My Lord's report 2026-11-30, part 9). Thin parts get a `frame` on the cut so the hatch is readable.
 - three.js gotcha: toggling `material.transparent` at runtime needs `material.needsUpdate = true` (OPAQUE is a shader define);

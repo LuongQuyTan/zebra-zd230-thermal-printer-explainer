@@ -20,6 +20,7 @@ await page.waitForFunction(() => window.App?.ready && window.App?.ready3d, null,
 const measureFps = () => page.evaluate(() => new Promise(r => { let n = 0; const t0 = performance.now(); const f = () => { n++; performance.now() - t0 < 1000 ? requestAnimationFrame(f) : r(n); }; requestAnimationFrame(f); }));
 
 await page.evaluate(() => { App.playing = false; App.phase = 150; });
+if (process.env.SECTION) await page.click('label:has(#tgSection)');      // SECTION=1 shoots with the A–A cut on
 await page.waitForTimeout(400);
 await page.screenshot({ path: `${outDir}/00-overview.png` });
 const report = { overviewFps: await measureFps(), parts: {} };

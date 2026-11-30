@@ -168,7 +168,7 @@ body:not(.detail) #subco,body:not(.detail) #subLeaders{opacity:0}
       <label class="chk"><input type="checkbox" id="tgMotor" checked><span class="box"></span><span>Mô-tơ</span></label>
       <label class="chk"><input type="checkbox" id="tgLabels" checked><span class="box"></span><span>Chú thích</span></label>
       <label class="chk"><input type="checkbox" id="tgSpin"><span class="box"></span><span>Tự xoay</span></label>
-      <label class="chk"><input type="checkbox" id="tgSection" checked><span class="box"></span><span>Mặt cắt</span></label>
+      <label class="chk"><input type="checkbox" id="tgSection"><span class="box"></span><span>Mặt cắt</span></label>
     </div>
   </header>
 
@@ -529,16 +529,16 @@ boot();
       "description": "Băng giấy nền mỏng, mặt trên phủ lớp chống dính để tem bóc ra dễ. Tem nằm trên giấy lót và cách nhau một khe hở nhỏ. Ở khe hở chỉ có giấy lót nên ánh sáng xuyên qua nhiều hơn; cảm biến khe dựa vào đó để biết tem bắt đầu ở đâu.",
       "phases": { "lui": "Bị kéo lùi cùng tem.", "in": "Chở tem đi qua đầu in.", "day": "Đưa khe hở tới thanh xé.", "xe": "Bị xé đứt ngay tại khe hở." },
       "specs": [ { "k": "Mặt trên", "v": "phủ chống dính (thường là silicone)", "verify": true }, { "k": "Khe hở trong mô hình", "v": "3 mm" }, { "k": "Bề rộng trong mô hình", "v": "68 mm" } ],
-      "subCallouts": [ { "key": "a", "name": "Giấy lót", "anchor": [-3.2, 0.0, -1.0] }, { "key": "b", "name": "Khe hở giữa hai tem", "anchor": [0.5, 0.0, -2.45] }, { "key": "c", "name": "Đoạn vòng lên từ cuộn", "anchor": [2.0, -0.15, -3.4] } ],
-      "viewDir": [-0.45, 0.8, 0.4], "clip": { "normal": [1, 0, 0], "point": [1.0, 0, 0] }, "scale": "2:1", "viz": null
+      "subCallouts": [ { "key": "a", "name": "Giấy lót", "anchor": [-3.2, 0.0, -1.0] }, { "key": "b", "name": "Khe hở giữa hai tem", "anchor": [0.5, 0.0, -4.15], "relativeTo": "web" }, { "key": "c", "name": "Đoạn vòng lên từ cuộn", "anchor": [2.0, -0.15, -3.4] } ],
+      "viewDir": [-0.45, 0.8, 0.4], "clip": null, "scale": "2:1", "viz": null
     },
     "7": {
       "name": "Con tem", "subtitle": "label",
       "description": "Mỗi con tem là một mảnh giấy nhiệt có keo ở mặt sau, dán trên giấy lót. Lớp phủ trên mặt giấy nhiệt đổi sang màu đen ở đâu bị đốt nóng, nên hình in hiện ra từng dòng ngay khi giấy đi qua đầu in. Tem trong mô hình rộng 60 mm, dài 40 mm.",
       "phases": { "lui": "Mép đầu tem lùi về đúng dưới hàng điểm nhiệt.", "in": "Hiện dần mã vạch và chữ, mỗi milimét 8 dòng.", "day": "Thò ra ngoài qua thanh xé.", "xe": "Được kéo lên và tách khỏi máy." },
       "specs": [ { "k": "Kích thước trong mô hình", "v": "60 × 40 mm" }, { "k": "Số dòng in", "v": "320" }, { "k": "Bước tem (tem + khe)", "v": "43 mm" }, { "k": "Loại giấy", "v": "giấy nhiệt (bản T: giấy thường + ruy băng)" } ],
-      "subCallouts": [ { "key": "a", "name": "Mép đầu tem", "anchor": [0.0, 0.0, 1.5] }, { "key": "b", "name": "Phần đã in", "anchor": [-1.5, 0.0, 1.0] }, { "key": "c", "name": "Tem kế tiếp", "anchor": [1.5, 0.0, -2.0] } ],
-      "viewDir": [-0.25, 0.85, 0.48], "clip": { "normal": [1, 0, 0], "point": [1.6, 0, 0] }, "scale": "1:1", "viz": null
+      "subCallouts": [ { "key": "a", "name": "Mép đầu tem", "anchor": [0.4, 0.0, -0.05], "relativeTo": "label" }, { "key": "b", "name": "Phần đã in", "anchor": [-1.3, 0.0, -2.0], "relativeTo": "label" }, { "key": "c", "name": "Tem kế tiếp", "anchor": [1.4, 0.0, -5.3], "relativeTo": "web" } ],
+      "viewDir": [-0.25, 0.85, 0.48], "clip": null, "frame": { "center": [0.0, 0.3, 1.7], "radius": 3.4 }, "scale": "1:1", "viz": null
     },
     "8": {
       "name": "Cảm biến khe", "subtitle": "gap sensor",
@@ -911,7 +911,7 @@ const ANIM_MS = 900, BUBBLE_MS = 420, LOOK_MS = 450, SIDE_FRACTION = .6, FRAME_P
 const easeInOutCubic = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 renderer.localClippingEnabled = true;
 const clipPlane = new THREE.Plane(), keptPlane = new THREE.Plane();   // keptPlane: the opposite side, for the phantom
-const D = { id: null, lookId: null, look: 0, anim: null, home: null, section: true, overlays: [], stencils: [], phantoms: [], cap: null, bubble: null };
+const D = { id: null, lookId: null, look: 0, anim: null, home: null, section: document.getElementById('tgSection').checked, overlays: [], stencils: [], phantoms: [], cap: null, bubble: null };
 
 /* every part owns its materials so it can be ghosted or highlighted on its own */
 PART_IDS.forEach(id => PG[id].traverse(o => {
@@ -1021,8 +1021,9 @@ function addPhantom(id) {
         ? new THREE.LineBasicMaterial({ color: INK, transparent: true, opacity: .28, clippingPlanes: [keptPlane] })
         : new THREE.LineDashedMaterial({ color: INK, transparent: true, opacity: .42, dashSize: .06, gapSize: .05, clippingPlanes: [keptPlane] }));
       if (!o.userData.silhouette) ph.computeLineDistances();
-    } else if (o.isMesh && o.userData.solid) {
-      ph = new THREE.Mesh(o.geometry, new THREE.MeshBasicMaterial({ color: ACCENT, transparent: true, opacity: .04, depthWrite: false, side: THREE.DoubleSide, clippingPlanes: [keptPlane] }));
+    } else if (o.isMesh && o.userData.solid) {             // a mesh without edge lines (coil) needs a visible ghost of its own
+      const hasEdges = o.parent.children.some(c => c.isLine && c.userData.base);
+      ph = new THREE.Mesh(o.geometry, new THREE.MeshBasicMaterial({ color: hasEdges ? ACCENT : o.userData.base.color, transparent: true, opacity: hasEdges ? .04 : .22, depthWrite: false, side: THREE.DoubleSide, clippingPlanes: [keptPlane] }));
     }
     if (!ph) return;
     ph.userData.helper = true; o.add(ph); D.phantoms.push(ph);
@@ -1073,6 +1074,10 @@ function stepCamera(now) {
 const $id = id => document.getElementById(id);
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const PHASE_KEYS = ['lui', 'in', 'day', 'xe'];
+const SECTION_NOTE = {
+  on: 'Mặt cắt A–A: phần nét đứt mờ là phần được cắt bỏ để nhìn vào bên trong, chỗ gạch chéo là mặt cắt. Bỏ chọn «Mặt cắt» để xem nguyên chi tiết.',
+  off: 'Tick «Mặt cắt» trên thanh đầu trang để cắt chi tiết này ra xem bên trong (mặt cắt A–A).',
+};
 const HEADER_HOME = { tag: $id('figTag').textContent, caption: $id('figCaption').textContent };
 const annot = $id('annot'), subLayer = $id('subco'), subSvg = $id('subLeaders');
 
@@ -1081,7 +1086,8 @@ function setHeader(id) {
   const p = PARTS[id];
   $id('figTag').textContent = `CHI TIẾT ${id}`;
   $id('figCaption').textContent = `${p.name} · tỉ lệ ${p.scale}` + (D.section && p.clip ? ' · mặt cắt A–A' : '');
-  const note = $id('sectionNote'); if (note) note.hidden = !(D.section && p.clip);
+  const note = $id('sectionNote');
+  if (note) { note.hidden = !p.clip; note.textContent = D.section ? SECTION_NOTE.on : SECTION_NOTE.off; }
 }
 
 function renderDetailPanel(id) {
@@ -1096,7 +1102,7 @@ function renderDetailPanel(id) {
     <table class="dtable sp">${p.specs.map(sp => `<tr><td>${esc(sp.k)}</td><td>${esc(sp.v)}${sp.verify ? '<span class="vf" title="Cần kiểm tra lại với tài liệu Zebra">?</span>' : ''}</td></tr>`).join('')}</table>
     <div class="dH">CHÚ THÍCH CHI TIẾT</div>
     <div class="dLegend">${p.subCallouts.map(c => `<b>${esc(c.key)}</b><span>${esc(c.name)}</span>`).join('')}</div>
-    <p class="dNote" id="sectionNote">Mặt cắt A–A: phần nét đứt mờ là phần được cắt bỏ để nhìn vào bên trong, chỗ gạch chéo là mặt cắt. Bỏ chọn «Mặt cắt» để xem nguyên chi tiết.</p>
+    <p class="dNote" id="sectionNote"></p>
     <div class="dNav"><button class="home" data-act="home">← Toàn máy</button></div>
     <div class="dNav" style="margin-top:5px"><button data-act="prev">‹ Chi tiết trước</button><button data-act="next">Chi tiết sau ›</button></div>`;
   $id('leftScroll').hidden = true; el.hidden = false; el.scrollTop = 0; D.phaseRow = -1;
@@ -1119,15 +1125,30 @@ function buildSubCallouts(id) {
     d.innerHTML = `<span class="n">${esc(c.key)}</span><span class="t">${esc(c.name)}</span>`; subLayer.appendChild(d);
     const line = document.createElementNS(SVGNS, 'line'), dot = document.createElementNS(SVGNS, 'circle');
     line.setAttribute('stroke', '#16181f'); line.setAttribute('stroke-width', '.8'); dot.setAttribute('r', '1.8'); dot.setAttribute('fill', '#16181f');
-    subSvg.append(line, dot); return { d, line, dot, anchor: V(...c.anchor), side: null };
+    subSvg.append(line, dot); return { d, line, dot, anchor: V(...c.anchor), rel: c.relativeTo || null, side: null };
   });
 }
 function clearSubCallouts() { subLayer.innerHTML = ''; subSvg.innerHTML = ''; subEls = []; }
+/* "label": point on the current label (origin = its leading edge, follows the tear lift); "web": moves with the paper.
+   Returns null when that point is not visible (label torn away, or the web point is still on the roll). */
+function anchorPoint(e) {
+  if (!e.rel) return e.anchor;
+  const lead = (App.state ? App.state.s : 0) / 10, p = V(e.anchor.x, e.anchor.y, lead + e.anchor.z);
+  if (e.rel === 'web') return p.z >= W3.flatZ ? p : null;
+  if (!labels[0].visible) return null;
+  p.z -= W3.tearZ; tearPivot.updateMatrixWorld(true);
+  return printer.worldToLocal(tearPivot.localToWorld(p));
+}
 const project = p => { tmpV.copy(p).applyMatrix4(printer.matrixWorld).project(camera); return [(tmpV.x + 1) / 2 * CW, (1 - tmpV.y) / 2 * CH]; };
 function updateSubCallouts() {
   if (!subEls.length) return;
   const cols = { l: [], r: [] };
-  subEls.forEach((e, i) => { const [ax, ay] = project(e.anchor); e.side = e.side || (ax < CW / 2 ? 'l' : 'r'); cols[e.side].push({ i, ax, ay }); });
+  subEls.forEach((e, i) => {
+    const p = anchorPoint(e), shown = p !== null;
+    e.d.style.visibility = e.line.style.visibility = e.dot.style.visibility = shown ? '' : 'hidden';
+    if (!shown) return;
+    const [ax, ay] = project(p); e.side = e.side || (ax < CW / 2 ? 'l' : 'r'); cols[e.side].push({ i, ax, ay });
+  });
   Object.entries(cols).forEach(([side, col]) => { stackColumn(col); col.forEach(({ i, ax, ay, y }) => {
     const e = subEls[i], x = side === 'l' ? Math.max(colX('l'), e.d.offsetWidth - 4) : colX('r'), x1 = side === 'l' ? x + 7.5 : x - 7.5;
     e.d.classList.toggle('l', side === 'l'); e.d.style.top = y + 'px';

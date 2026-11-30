@@ -31,10 +31,12 @@ check('Back returns to 12', await tag() === 'CHI TIẾT 12', await tag() + ' ' +
 await page.goForward(); await settle();
 check('Forward returns to 11', await tag() === 'CHI TIẾT 11', await tag());
 
-// section toggle
+// section toggle (off by default)
+const capDefault = await page.evaluate(() => document.getElementById('figCaption').textContent);
+check('Mặt cắt is off by default (no "mặt cắt" in caption)', !capDefault.includes('mặt cắt'), capDefault);
 await page.click('label:has(#tgSection)'); await settle(300);
-const capOff = await page.evaluate(() => document.getElementById('figCaption').textContent);
-check('Mặt cắt off removes "mặt cắt A–A" from caption', !capOff.includes('mặt cắt'), capOff);
+const capOn = await page.evaluate(() => document.getElementById('figCaption').textContent);
+check('ticking Mặt cắt adds "mặt cắt A–A" to caption', capOn.includes('mặt cắt A–A'), capOn);
 await page.click('label:has(#tgSection)'); await settle(300);
 
 // Esc + overview restored exactly
