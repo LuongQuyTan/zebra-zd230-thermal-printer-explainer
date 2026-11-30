@@ -58,3 +58,37 @@ Clean reference frames: **f_009 (01 Lùi)**, **f_011 / f_034 (02 In)**, **f_035 
 01 Lùi giấy "lùi" (gray) · 02 In "nóng" (red) · 03 Đẩy tem ra "đẩy" (blue-purple) · 04 Xé tem "xé" (amber).
 Stats: Giấy / Điểm nhiệt / Dòng đang in / Cảm biến khe. In: "tiến, đang in" (blue), "N/480 đang nóng" (red) or
 "nguội", "268/320". Đẩy: "tiến ra thanh xé" (blue).
+
+## Detail mode (branch feat/detail-view, 2026-11-30)
+- Enter: click a callout number/label, or a part in the 3D view (raycast; the casing only wins when nothing else is hit).
+  Exit: "← Toàn máy", Esc, or clicking the same callout/part again. Deep link `#chi-tiet-<1..12>`; back/forward work.
+- All part content lives in one JSON block `<script type="application/json" id="parts-zd230">` (name, subtitle,
+  description, phases{lui,in,day,xe}, specs[{k,v,verify}], subCallouts[{key,name,anchor}], viewDir, clip{normal,point},
+  optional frame{center,radius}, scale, viz). Coordinates are printer space (1 unit = 10 mm). Rendering code holds no part text.
+- Rule for `clip`: `dot(viewDir, clip.normal)` must be negative, otherwise the hatched cut face points away from the camera.
+- three.js gotcha: toggling `material.transparent` at runtime needs `material.needsUpdate = true` (OPAQUE is a shader define);
+  without it a ghosted opaque mesh still renders solid.
+- Checks: `node tools/test-detail-interactions.mjs` (14 checks) and `node tools/shoot-details.mjs shots/final`
+  (overview + 12 details at 1440×900, fps + console errors). Serve first: `python3 -m http.server 8765`.
+
+## Cần kiểm tra (detail mode — `verify: true` in `#parts-zd230`)
+
+Not confirmed against Zebra documentation. "Mô hình" values describe this animation, not the real ZD230.
+Regenerate with `python3 tools/list-verify-items.py`.
+
+- [ ] **1 Đầu in nhiệt** — Bề rộng in tối đa: 104 mm
+- [ ] **2 Hàng điểm nhiệt** — Thời gian nóng mỗi điểm: vài ms
+- [ ] **3 Trục ép cao su** — Bề mặt: cao su, lõi trục kim loại
+- [ ] **3 Trục ép cao su** — Vệ sinh: lau bằng cồn isopropyl
+- [ ] **3 Trục ép cao su** — Đường kính: chưa xác định
+- [ ] **4 Lò xo ép đầu in** — Số lò xo trong mô hình: 2
+- [ ] **4 Lò xo ép đầu in** — Lực ép: chưa xác định
+- [ ] **5 Cuộn tem** — Đường kính cuộn tối đa: 127 mm
+- [ ] **5 Cuộn tem** — Lõi cuộn: 12,7 mm hoặc 25,4 mm
+- [ ] **5 Cuộn tem** — Bề rộng giấy tối đa: 108 mm
+- [ ] **6 Giấy lót** — Mặt trên: phủ chống dính (thường là silicone)
+- [ ] **8 Cảm biến khe** — Vị trí trên ZD230: cố định ở giữa
+- [ ] **9 Thanh xé răng cưa** — Cách hàng điểm (mô hình): 15 mm
+- [ ] **10 Mô-tơ bước** — Số bước mỗi dòng in: chưa xác định
+- [ ] **11 Bánh răng truyền** — Tỉ số truyền (mô hình): ≈ 3,4 : 1
+- [ ] **12 Nắp vỏ sò** — Mở nắp khi đang in: máy dừng, báo lỗi
